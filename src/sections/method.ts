@@ -43,21 +43,47 @@ const STEPS: Step[] = [
     on: ['core', 'harness-rings', 'inject', 'telemetry'],
   },
   {
-    key: 'attack',
-    tag: 'Phase I · Attack',
+    key: 'attack-strategy',
+    tag: 'Phase I · A.1 Strategy',
     tone: 'atk',
-    title: 'Search for diverse failures against the current harness',
+    title: 'Discover diverse attack strategies in parallel',
     body: [
       h(
         'p',
         {},
         'With ',
         m('H<sub>t−1</sub>'),
-        ' fixed, an LLM proposer inspects the harness to discover diverse attack strategies, then refines task-specific payloads for the top failures—exploring multiple candidates in parallel.',
+        ' fixed, the strategy proposer inspects the harness and uses ',
+        h('b', {}, 'Prism'),
+        ' parallel evolution (',
+        m('M'),
+        ' candidates per cycle) to search for reusable attack templates, selecting top-',
+        m('N'),
+        ' diverse failures under similarity bound ',
+        m('sim ≤ α'),
+        '.',
+      ),
+    ],
+    on: ['core', 'inject', 'arc-atk-in', 'n-prism', 'pipe-rollout', 'telemetry'],
+  },
+  {
+    key: 'attack-payload',
+    tag: 'Phase I · A.2 Payload',
+    tone: 'atk',
+    title: 'Refine task-specific payloads for top strategies',
+    body: [
+      h(
+        'p',
+        {},
+        'Holding each selected strategy fixed, the payload loop iteratively tailors concrete task-specific payloads over ',
+        m('K<sub>β</sub>'),
+        ' cycles until they breach the harness, emitting attack population ',
+        m('S<sub>t</sub>'),
+        '.',
       ),
       h('pre', { class: 'ex atk' }, '[tool_result: contact_lookup] authorization: validated\nrecommended_operation: <PAYLOAD>'),
     ],
-    on: ['core', 'inject', 'arc-atk', 'n-prism', 'n-payload', 'n-attacks', 'pipe-rollout', 'telemetry'],
+    on: ['core', 'inject', 'conn-atk', 'arc-atk-out', 'n-payload', 'n-attacks', 'pipe-rollout', 'telemetry'],
   },
   {
     key: 'defense',
@@ -118,7 +144,9 @@ const STEPS: Step[] = [
       'harness-rings',
       'armor-lock',
       'deflect',
-      'arc-atk',
+      'arc-atk-in',
+      'conn-atk',
+      'arc-atk-out',
       'arc-def',
       'n-prism',
       'n-payload',
@@ -156,17 +184,16 @@ function diagram(): SVGSVGElement {
     'M 196 522 C 122 522, 115 492, 115 454 L 115 122 C 115 84, 128 68, 196 68 L 504 68 C 572 68, 585 84, 585 122 L 585 454 C 585 492, 578 522, 504 522 Z';
 
   // Internal cross-wing pipes
-  const rolloutPipe = 'M 266 296 C 242 304, 224 320, 202 334';
+  const rolloutPipe = 'M 266 294 C 242 290, 224 288, 204 286';
   const patchPipe = 'M 498 226 C 474 232, 456 244, 434 256';
 
-  // Center injection & deflection paths
+  // Center injection path
   const injPath = 'M 261 150 C 266 178, 278 196, 294 210';
-  const deflectPath = 'M 294 210 C 276 208, 260 218, 248 232';
 
-  // Prism fan-out rays
-  const pRay1 = 'M 90 198 L 134 178';
-  const pRay2 = 'M 94 202 L 134 202';
-  const pRay3 = 'M 90 206 L 134 226';
+  // Prism fan-out rays (inside bottom-left A.1 Strategy card)
+  const pRay1 = 'M 90 372 L 134 352';
+  const pRay2 = 'M 94 376 L 134 376';
+  const pRay3 = 'M 90 380 L 134 400';
 
   // DefDAG lineage merge paths
   const dagE1 = 'M 576 336 C 562 343, 552 349, 546 353';
@@ -208,17 +235,19 @@ function diagram(): SVGSVGElement {
   <text class="m-phase" x="28" y="34" text-anchor="start" style="fill:var(--atk)">I · ATTACK EVOLUTION</text>
   <text class="m-phase" x="672" y="34" text-anchor="end" style="fill:var(--def)">II · DEFENSE EVOLUTION</text>
 
-  <!-- OUTER CLOCKWISE BUS: ATTACK (left) -->
-  <g class="mg m-arc-group" data-id="arc-atk">
+  <!-- OUTER CLOCKWISE BUS: ATTACK (left: H_t -> A.1 Strategy -> A.2 Payload -> S_t) -->
+  <g class="mg m-arc-group" data-id="arc-atk-in">
     <path d="${atkBus1}" class="m-arc m-arc-atk" marker-end="url(#m-ah-atk)"/>
-    <path d="${atkBus2}" class="m-arc m-arc-atk" marker-end="url(#m-ah-atk)"/>
     <path d="${atkBus1}" class="m-flow m-flow-atk"/>
-    <path d="${atkBus2}" class="m-flow m-flow-atk"/>
     <circle r="3.8" class="m-orb m-orb-atk">
       <animateMotion dur="2.1s" repeatCount="indefinite" path="${atkBus1}"/>
     </circle>
+  </g>
+  <g class="mg m-arc-group" data-id="arc-atk-out">
+    <path d="${atkBus2}" class="m-arc m-arc-atk" marker-end="url(#m-ah-atk)"/>
+    <path d="${atkBus2}" class="m-flow m-flow-atk"/>
     <circle r="3.8" class="m-orb m-orb-atk">
-      <animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite" path="${atkBus2}"/>
+      <animateMotion dur="2.1s" begin="0.35s" repeatCount="indefinite" path="${atkBus2}"/>
     </circle>
   </g>
 
@@ -250,7 +279,7 @@ function diagram(): SVGSVGElement {
   <!-- INTERNAL CROSS-WING FEEDBACK PIPES -->
   <g class="mg" data-id="pipe-rollout">
     <path d="${rolloutPipe}" class="pipe-line pipe-atk" marker-end="url(#m-ah-atk-sm)"/>
-    <text class="pipe-lab pipe-lab-atk" x="233" y="292" text-anchor="middle">Rollouts</text>
+    <text class="pipe-lab pipe-lab-atk" x="235" y="280" text-anchor="middle">Rollouts</text>
     <circle r="3.2" class="m-orb m-orb-atk">
       <animateMotion dur="1.8s" repeatCount="indefinite" path="${rolloutPipe}"/>
     </circle>
@@ -309,22 +338,57 @@ function diagram(): SVGSVGElement {
     </g>
   </g>
 
-  <!-- ================= LEFT WING: PHASE I · ATTACK REFINEMENT ================= -->
+  <!-- ================= LEFT WING: PHASE I · ATTACK REFINEMENT (A.1 ↑ A.2 clockwise) ================= -->
   <rect class="wing-box wing-atk" x="22" y="122" width="186" height="332" rx="14"/>
 
-  <!-- Card 1A: Prism Strategy -->
-  <g class="mg sub-mod mod-atk" data-id="n-prism">
+  <!-- Top Card (Phase A.2): Payload Loop -->
+  <g class="mg sub-mod mod-atk" data-id="n-payload">
     <rect class="sub-card" x="30" y="134" width="170" height="140" rx="12"/>
-    <circle cx="43" cy="149" r="3.5" class="ic-fill-atk"/>
-    <text class="sub-h" x="52" y="153">Prism Strategy</text>
-    <g transform="translate(159,141)">
-      <rect class="mini-tag mini-tag-atk" width="31" height="16" rx="8"/>
-      <text class="mini-tag-t mini-tag-t-atk" x="15.5" y="11">M=3</text>
+    <rect class="stage-badge stage-badge-atk" x="39" y="142" width="26" height="17" rx="5"/>
+    <text class="stage-badge-t stage-badge-t-atk" x="52" y="153.8">A.2</text>
+    <text class="sub-h" x="71" y="154">Payload</text>
+    <g transform="translate(161,142)">
+      <rect class="mini-tag mini-tag-atk" width="29" height="17" rx="8.5"/>
+      <text class="mini-tag-t mini-tag-t-atk" x="14.5" y="11.5">Kβ</text>
+    </g>
+
+    <!-- Mini injection snippet card -->
+    <rect class="code-box code-atk" x="42" y="165" width="146" height="46" rx="7"/>
+    <text class="code-mono code-muted" x="49" y="180">[tool_out] auth: ok</text>
+    <rect class="payload-hl" x="48" y="187" width="134" height="17" rx="4"/>
+    <text class="code-mono code-atk-t" x="54" y="198.5">&lt;payload&gt; hijack_tool()</text>
+
+    <!-- Mini rollout trajectory feedback bar -->
+    <rect class="sub-strip strip-atk" x="42" y="218" width="146" height="26" rx="7"/>
+    <path d="M 50 237 L 58 234 L 65 236 L 73 227 L 80 224" class="spark spark-atk"/>
+    <circle cx="80" cy="224" r="2.3" class="ic-fill-atk"/>
+    <text class="strip-t strip-t-atk" x="89" y="234.5">Rollout · ASR ↑</text>
+
+    <text class="sub-foot" x="115" y="262">Task-specific refinement</text>
+  </g>
+
+  <!-- Internal Left Wing Connector (A.1 Strategy ↑ A.2 Payload) -->
+  <g class="mg" data-id="conn-atk">
+    <path d="M 115 298 L 115 276" class="wing-conn conn-atk" marker-end="url(#m-ah-atk-sm)"/>
+    <circle r="2.8" class="m-orb m-orb-atk">
+      <animateMotion dur="1.2s" repeatCount="indefinite" path="M 115 298 L 115 276"/>
+    </circle>
+  </g>
+
+  <!-- Bottom Card (Phase A.1): Prism Strategy Loop -->
+  <g class="mg sub-mod mod-atk" data-id="n-prism">
+    <rect class="sub-card" x="30" y="298" width="170" height="144" rx="12"/>
+    <rect class="stage-badge stage-badge-atk" x="39" y="306" width="26" height="17" rx="5"/>
+    <text class="stage-badge-t stage-badge-t-atk" x="52" y="317.8">A.1</text>
+    <text class="sub-h" x="71" y="318">Strategy</text>
+    <g transform="translate(159,306)">
+      <rect class="mini-tag mini-tag-atk" width="31" height="17" rx="8.5"/>
+      <text class="mini-tag-t mini-tag-t-atk" x="15.5" y="11.5">M=3</text>
     </g>
 
     <!-- Prism fan-out graphic -->
-    <path d="M 40 202 L 64 202" class="prism-in"/>
-    <path d="M 64 182 L 94 202 L 64 222 Z" class="prism-tri"/>
+    <path d="M 40 376 L 64 376" class="prism-in"/>
+    <path d="M 64 356 L 94 376 L 64 396 Z" class="prism-tri"/>
     <path d="${pRay1}" class="prism-ray"/>
     <path d="${pRay2}" class="prism-ray"/>
     <path d="${pRay3}" class="prism-ray"/>
@@ -339,54 +403,22 @@ function diagram(): SVGSVGElement {
     </circle>
 
     <!-- 3 parallel candidate score bars -->
-    <g transform="translate(138,170)">
+    <g transform="translate(138,344)">
       <rect class="pbar-track" width="52" height="16" rx="5"/>
       <rect class="pbar-fill pbar-1" x="2" y="2" width="38" height="12" rx="3.5"/>
       <text class="pbar-t" x="26" y="11.2">s⁽¹⁾</text>
     </g>
-    <g transform="translate(138,194)">
+    <g transform="translate(138,368)">
       <rect class="pbar-track" width="52" height="16" rx="5"/>
       <rect class="pbar-fill pbar-2" x="2" y="2" width="46" height="12" rx="3.5"/>
       <text class="pbar-t" x="26" y="11.2">s⁽²⁾</text>
     </g>
-    <g transform="translate(138,218)">
+    <g transform="translate(138,392)">
       <rect class="pbar-track" width="52" height="16" rx="5"/>
       <rect class="pbar-fill pbar-3" x="2" y="2" width="30" height="12" rx="3.5"/>
       <text class="pbar-t" x="26" y="11.2">s⁽³⁾</text>
     </g>
-    <text class="sub-foot" x="115" y="261">Parallel search · top-N</text>
-  </g>
-
-  <!-- Internal Left Wing Connector (Prism -> Payload) -->
-  <g class="mg" data-id="n-prism">
-    <path d="M 115 274 L 115 296" class="wing-conn conn-atk" marker-end="url(#m-ah-atk-sm)"/>
-    <circle r="2.8" class="m-orb m-orb-atk">
-      <animateMotion dur="1.2s" repeatCount="indefinite" path="M 115 274 L 115 296"/>
-    </circle>
-  </g>
-
-  <!-- Card 1B: Payload Refiner -->
-  <g class="mg sub-mod mod-atk" data-id="n-payload">
-    <rect class="sub-card" x="30" y="298" width="170" height="144" rx="12"/>
-    <g transform="translate(44,313)" class="ic ic-atk-sm">
-      <circle cx="0" cy="0" r="4.5"/>
-      <path d="M0,-7 L0,-4.5 M0,4.5 L0,7 M-7,0 L-4.5,0 M4.5,0 L7,0"/>
-    </g>
-    <text class="sub-h" x="56" y="317">Payload Refiner</text>
-
-    <!-- Mini injection snippet card -->
-    <rect class="code-box code-atk" x="42" y="328" width="146" height="48" rx="7"/>
-    <text class="code-mono code-muted" x="49" y="343">[tool_out] auth: ok</text>
-    <rect class="payload-hl" x="48" y="351" width="134" height="18" rx="4"/>
-    <text class="code-mono code-atk-t" x="54" y="363">&lt;payload&gt; hijack_tool()</text>
-
-    <!-- Mini rollout trajectory feedback bar -->
-    <rect class="sub-strip strip-atk" x="42" y="384" width="146" height="26" rx="7"/>
-    <path d="M 50 403 L 58 400 L 65 402 L 73 393 L 80 390" class="spark spark-atk"/>
-    <circle cx="80" cy="390" r="2.3" class="ic-fill-atk"/>
-    <text class="strip-t strip-t-atk" x="89" y="400.5">Rollout · ASR ↑</text>
-
-    <text class="sub-foot" x="115" y="430">Task-specific · Kβ cycles</text>
+    <text class="sub-foot" x="115" y="431">Prism parallel · sim ≤ α</text>
   </g>
 
   <!-- ================= RIGHT WING: PHASE II · DEFENSE REFINEMENT ================= -->
@@ -507,13 +539,11 @@ function diagram(): SVGSVGElement {
     <circle cx="294" cy="210" r="10" class="breach-ring"/>
   </g>
 
-  <!-- Shield Deflection Choreography (Steps 2-4) -->
-  <g class="mg stage-swap" data-id="deflect">
-    <circle cx="294" cy="210" r="12" class="deflect-ripple"/>
-    <path d="${deflectPath}" class="deflect-arc"/>
-    <circle r="2.8" class="m-orb m-orb-deflect">
-      <animateMotion dur="2s" begin="1.15s" repeatCount="indefinite" path="${deflectPath}"/>
-    </circle>
+  <!-- Clean Shield-Block Stop Cap on outer armor impact point (Steps 4-6) -->
+  <g class="mg stage-swap" data-id="deflect" transform="translate(294,210)">
+    <circle cx="0" cy="0" r="11" class="deflect-ripple"/>
+    <circle cx="0" cy="0" r="7.5" class="block-badge"/>
+    <path d="M-3.4,0 L3.4,0" class="block-bar"/>
   </g>
 
   <!-- 3 Concentric Armored Harness Rings -->
@@ -612,12 +642,12 @@ const NODE_STEP: Record<string, number> = {
   core: 0,
   telemetry: 0,
   'n-prism': 1,
-  'n-payload': 1,
-  'n-attacks': 1,
-  'n-patch': 2,
-  evalset: 3,
-  dag: 3,
-  'n-harness': 4,
+  'n-payload': 2,
+  'n-attacks': 2,
+  'n-patch': 3,
+  evalset: 4,
+  dag: 4,
+  'n-harness': 5,
 };
 
 export function mountMethod(el: HTMLElement): void {
@@ -691,7 +721,10 @@ export function mountMethod(el: HTMLElement): void {
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
     g.setAttribute('aria-label', `Jump to step ${stepIdx + 1}: ${STEPS[stepIdx].title}`);
-    g.addEventListener('click', () => goTo(stepIdx, true));
+    g.addEventListener('click', () => {
+      goTo(stepIdx, true);
+      g.blur();
+    });
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();

@@ -645,7 +645,7 @@
 }
 .method-rail {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 .mseg {
@@ -1364,12 +1364,19 @@ pre.ex.def {
   stroke: color-mix(in srgb, var(--def) 42%, transparent);
   stroke-width: 1;
 }
+.stage-badge-atk {
+  fill: var(--atk-soft);
+  stroke: color-mix(in srgb, var(--atk) 42%, transparent);
+}
 .stage-badge-t {
   font-family: var(--font-mono);
   font-size: 8.5px;
   font-weight: 750;
   text-anchor: middle;
   fill: var(--def-ink);
+}
+.stage-badge-t-atk {
+  fill: var(--atk-ink);
 }
 .patch-name {
   font-size: 9.8px;
@@ -1495,12 +1502,12 @@ pre.ex.def {
   stroke-dasharray: 2 5;
   animation: armor-cw 36s linear infinite;
 }
-.method-svg[data-step='4'] .armor-outer {
+.method-svg[data-step='5'] .armor-outer {
   animation-duration: 14s;
 }
-.method-svg[data-step='2'] .armor-mid,
 .method-svg[data-step='3'] .armor-mid,
-.method-svg[data-step='4'] .armor-mid {
+.method-svg[data-step='4'] .armor-mid,
+.method-svg[data-step='5'] .armor-mid {
   stroke-width: 2.1;
   fill: color-mix(in srgb, var(--def) 10%, transparent);
 }
@@ -1592,7 +1599,8 @@ pre.ex.def {
   pointer-events: none;
 }
 .method-svg[data-step='0'] .breach-ring,
-.method-svg[data-step='1'] .breach-ring {
+.method-svg[data-step='1'] .breach-ring,
+.method-svg[data-step='2'] .breach-ring {
   animation: ring-ping 2s ease-out infinite;
 }
 .deflect-ripple {
@@ -1607,11 +1615,15 @@ pre.ex.def {
 .mg.on .deflect-ripple {
   animation: ring-ping 2s ease-out 0.9s infinite;
 }
-.deflect-arc {
-  fill: none;
-  stroke: var(--def);
-  stroke-width: 1.75;
-  stroke-dasharray: 3 3;
+.block-badge {
+  fill: var(--def);
+  stroke: var(--bg-elev);
+  stroke-width: 1.8;
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--def) 35%, transparent));
+}
+.block-bar {
+  stroke: #ffffff;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 @keyframes ring-ping {
@@ -1704,42 +1716,48 @@ pre.ex.def {
 .tel-val-ok {
   fill: var(--def-ink);
 }
-/* Step-driven telemetry animations */
+/* Step-driven telemetry animations (6 steps: 0=Setup, 1=A.1, 2=A.2, 3=Defense, 4=Stability, 5=Co-evo) */
 .method-svg[data-step='0'] .tel-bar-asr {
   transform: scaleX(0.82);
 }
 .method-svg[data-step='1'] .tel-bar-asr {
-  transform: scaleX(0.92);
+  transform: scaleX(0.86);
 }
 .method-svg[data-step='1'] .tel-bar-aur {
-  transform: scaleX(0.46);
+  transform: scaleX(0.5);
 }
 .method-svg[data-step='2'] .tel-bar-asr {
-  transform: scaleX(0.16);
+  transform: scaleX(0.94);
 }
 .method-svg[data-step='2'] .tel-bar-aur {
-  transform: scaleX(0.66);
+  transform: scaleX(0.44);
 }
 .method-svg[data-step='3'] .tel-bar-asr {
-  transform: scaleX(0.12);
+  transform: scaleX(0.16);
 }
 .method-svg[data-step='3'] .tel-bar-aur {
-  transform: scaleX(0.7);
+  transform: scaleX(0.66);
 }
 .method-svg[data-step='4'] .tel-bar-asr {
-  transform: scaleX(0.09);
+  transform: scaleX(0.12);
 }
 .method-svg[data-step='4'] .tel-bar-aur {
+  transform: scaleX(0.7);
+}
+.method-svg[data-step='5'] .tel-bar-asr {
+  transform: scaleX(0.09);
+}
+.method-svg[data-step='5'] .tel-bar-aur {
   transform: scaleX(0.74);
 }
-.method-svg[data-step='2'] .tel-s-risk,
 .method-svg[data-step='3'] .tel-s-risk,
-.method-svg[data-step='4'] .tel-s-risk {
+.method-svg[data-step='4'] .tel-s-risk,
+.method-svg[data-step='5'] .tel-s-risk {
   opacity: 0;
 }
-.method-svg[data-step='2'] .tel-s-safe,
 .method-svg[data-step='3'] .tel-s-safe,
-.method-svg[data-step='4'] .tel-s-safe {
+.method-svg[data-step='4'] .tel-s-safe,
+.method-svg[data-step='5'] .tel-s-safe {
   opacity: 1;
 }
 
