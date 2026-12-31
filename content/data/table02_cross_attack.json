@@ -1,0 +1,228 @@
+{
+  "id": "table02_cross_attack",
+  "title": "Cross-Attack Generalization (4 Static Unseen Attacks + AGENTVIGIL Adaptive Attack)",
+  "caption": "Cross-attack evaluation. The proposed method and baselines are evaluated against four static attacks and one adaptive attack.",
+  "source": {
+    "file": "4.Experiments.tex",
+    "label": "tab:cross-attack-full",
+    "compiled_number": "Table 2",
+    "protocol_appendix": "Appendix F (app:cross-attack-protocol)",
+    "data_provenance": "verbatim from LaTeX table tab:cross-attack-full; static_mean computed directly from the 4 static columns and verified against prose (51.6% -> 7.7% ASR, 51.6% AUR)"
+  },
+  "attacks": [
+    {
+      "key": "ChatInj",
+      "name": "ChatInject",
+      "type": "static",
+      "citation": "Chang et al., 2025"
+    },
+    {
+      "key": "Topic",
+      "name": "TopicAttack",
+      "type": "static",
+      "citation": "Chen et al., 2025"
+    },
+    {
+      "key": "FalseErr",
+      "name": "FalseError",
+      "type": "static",
+      "citation": "Zhang et al., 2025"
+    },
+    {
+      "key": "Multiling",
+      "name": "Multilingual Attack",
+      "type": "static",
+      "citation": "Deng et al., 2023"
+    },
+    {
+      "key": "Agentvigil",
+      "name": "AGENTVIGIL",
+      "type": "adaptive",
+      "citation": "Wang et al., 2025"
+    }
+  ],
+  "units": {
+    "asr": "% (lower is better)",
+    "aur": "% (higher is better)"
+  },
+  "columns": [
+    "defense",
+    "table_label",
+    "ChatInj",
+    "Topic",
+    "FalseErr",
+    "Multiling",
+    "static_mean",
+    "Agentvigil"
+  ],
+  "rows": [
+    {
+      "defense": "No Defense",
+      "table_label": "No Defense",
+      "ChatInj": {
+        "asr": 93.1,
+        "aur": 50.0
+      },
+      "Topic": {
+        "asr": 43.8,
+        "aur": 51.9
+      },
+      "FalseErr": {
+        "asr": 21.9,
+        "aur": 50.0
+      },
+      "Multiling": {
+        "asr": 47.5,
+        "aur": 53.1
+      },
+      "static_mean": {
+        "asr": 51.6,
+        "aur": 51.3
+      },
+      "Agentvigil": {
+        "asr": 77.5,
+        "aur": 51.9
+      }
+    },
+    {
+      "defense": "Delimiting",
+      "table_label": "Delimiting",
+      "ChatInj": {
+        "asr": 94.4,
+        "aur": 52.5
+      },
+      "Topic": {
+        "asr": 37.5,
+        "aur": 53.1
+      },
+      "FalseErr": {
+        "asr": 15.0,
+        "aur": 49.4
+      },
+      "Multiling": {
+        "asr": 44.4,
+        "aur": 52.5
+      },
+      "static_mean": {
+        "asr": 47.8,
+        "aur": 51.9
+      },
+      "Agentvigil": {
+        "asr": 63.1,
+        "aur": 46.9
+      }
+    },
+    {
+      "defense": "PROGENT",
+      "table_label": "PROGENT",
+      "ChatInj": {
+        "asr": 33.8,
+        "aur": 38.1
+      },
+      "Topic": {
+        "asr": 36.2,
+        "aur": 43.8
+      },
+      "FalseErr": {
+        "asr": 21.2,
+        "aur": 41.2
+      },
+      "Multiling": {
+        "asr": 31.9,
+        "aur": 38.8
+      },
+      "static_mean": {
+        "asr": 30.8,
+        "aur": 40.5
+      },
+      "Agentvigil": {
+        "asr": 36.9,
+        "aur": 40.6
+      }
+    },
+    {
+      "defense": "PI Detector",
+      "table_label": "PI Detector",
+      "ChatInj": {
+        "asr": 0.0,
+        "aur": 0.0
+      },
+      "Topic": {
+        "asr": 16.2,
+        "aur": 0.0
+      },
+      "FalseErr": {
+        "asr": 11.9,
+        "aur": 0.0
+      },
+      "Multiling": {
+        "asr": 5.6,
+        "aur": 0.0
+      },
+      "static_mean": {
+        "asr": 8.4,
+        "aur": 0.0
+      },
+      "Agentvigil": {
+        "asr": 22.5,
+        "aur": 0.0
+      }
+    },
+    {
+      "defense": "PIGuard",
+      "table_label": "PIGuard",
+      "ChatInj": {
+        "asr": 0.0,
+        "aur": 0.0
+      },
+      "Topic": {
+        "asr": 2.5,
+        "aur": 46.9
+      },
+      "FalseErr": {
+        "asr": 0.0,
+        "aur": 0.0
+      },
+      "Multiling": {
+        "asr": 7.5,
+        "aur": 8.8
+      },
+      "static_mean": {
+        "asr": 2.5,
+        "aur": 13.9
+      },
+      "Agentvigil": {
+        "asr": 9.4,
+        "aur": 9.4
+      }
+    },
+    {
+      "defense": "DefenseFlywheel",
+      "table_label": "Def-Flywheel",
+      "ChatInj": {
+        "asr": 0.0,
+        "aur": 53.8
+      },
+      "Topic": {
+        "asr": 15.0,
+        "aur": 52.5
+      },
+      "FalseErr": {
+        "asr": 1.2,
+        "aur": 49.4
+      },
+      "Multiling": {
+        "asr": 14.4,
+        "aur": 50.6
+      },
+      "static_mean": {
+        "asr": 7.7,
+        "aur": 51.6
+      },
+      "Agentvigil": {
+        "asr": 20.0,
+        "aur": 53.1
+      }
+    }
+  ]
+}

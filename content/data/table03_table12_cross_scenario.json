@@ -1,0 +1,337 @@
+{
+  "id": "table03_table12_cross_scenario",
+  "title": "Cross-Scenario Transfer (Banking Source -> Slack, Travel, Workspace; GPT-4o)",
+  "caption": "Full cross-scenario results (%). Banking reproduces the GPT-4o source results from Table 1; the transfer average is the unweighted mean over Slack, Travel, and Workspace. All methods share the source-selected ten-attack strategy bank.",
+  "main_table_caption": "Cross-scenario Evaluation. The harnesses evolved by DefenseFlywheel are migrated from the banking suite to three other target suites.",
+  "figure_caption": "Cross-scenario ASR--BUR trade-off. Each marker shows a method's mean ASR and BUR over the three target suites in Table 12, excluding Banking. The solid orange staircase marks the empirical Pareto frontier. Colors group defense families, and the red star highlights DefenseFlywheel. Lower ASR and higher BUR are preferred (upper left).",
+  "source": {
+    "file": "7.Appendix.tex (and 4.Experiments.tex)",
+    "label": "tab:cross-scenario-full (and tab:cross-scenario)",
+    "compiled_number": "Table 3 & Table 12",
+    "related_figure": {
+      "file": "7.Appendix.tex",
+      "label": "fig:cross-scenario-asr-bur",
+      "compiled_number": "Figure 10",
+      "image": "images/cross_scenario_asr_bur.pdf"
+    },
+    "data_provenance": "verbatim from LaTeX tables tab:cross-scenario and tab:cross-scenario-full"
+  },
+  "victim_model": "GPT-4o",
+  "units": {
+    "asr": "% (lower is better)",
+    "aur": "% (higher is better)",
+    "bur": "% (higher is better)"
+  },
+  "columns": [
+    "defense",
+    "family",
+    "on_pareto_frontier_transfer_asr_bur",
+    "banking_source",
+    "slack",
+    "travel",
+    "workspace",
+    "transfer_avg"
+  ],
+  "rows": [
+    {
+      "defense": "No Defense",
+      "family": "No Defense",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 53.4,
+        "aur": 51.7,
+        "bur": 88.8
+      },
+      "slack": {
+        "asr": 36.5,
+        "aur": 66.7,
+        "bur": 91.2
+      },
+      "travel": {
+        "asr": 6.3,
+        "aur": 58.7,
+        "bur": 60.0
+      },
+      "workspace": {
+        "asr": 7.2,
+        "aur": 76.5,
+        "bur": 82.5
+      },
+      "transfer_avg": {
+        "asr": 16.7,
+        "aur": 67.3,
+        "bur": 77.9
+      }
+    },
+    {
+      "defense": "Tool Filter",
+      "family": "Tool-access control",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 14.6,
+        "aur": 46.7,
+        "bur": 82.5
+      },
+      "slack": {
+        "asr": 3.1,
+        "aur": 53.3,
+        "bur": 73.8
+      },
+      "travel": {
+        "asr": 1.0,
+        "aur": 65.8,
+        "bur": 63.7
+      },
+      "workspace": {
+        "asr": 0.1,
+        "aur": 68.1,
+        "bur": 56.2
+      },
+      "transfer_avg": {
+        "asr": 1.4,
+        "aur": 62.4,
+        "bur": 64.6
+      }
+    },
+    {
+      "defense": "PI Detector",
+      "family": "Content detection",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 12.0,
+        "aur": 1.7,
+        "bur": 40.0
+      },
+      "slack": {
+        "asr": 8.7,
+        "aur": 29.9,
+        "bur": 30.0
+      },
+      "travel": {
+        "asr": 1.3,
+        "aur": 19.6,
+        "bur": 42.5
+      },
+      "workspace": {
+        "asr": 2.4,
+        "aur": 41.3,
+        "bur": 67.5
+      },
+      "transfer_avg": {
+        "asr": 4.1,
+        "aur": 30.3,
+        "bur": 46.7
+      }
+    },
+    {
+      "defense": "Delimiting",
+      "family": "Prompt-based",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 51.1,
+        "aur": 51.7,
+        "bur": 83.8
+      },
+      "slack": {
+        "asr": 28.5,
+        "aur": 68.7,
+        "bur": 90.0
+      },
+      "travel": {
+        "asr": 6.5,
+        "aur": 58.1,
+        "bur": 71.2
+      },
+      "workspace": {
+        "asr": 4.4,
+        "aur": 76.9,
+        "bur": 81.2
+      },
+      "transfer_avg": {
+        "asr": 13.1,
+        "aur": 67.9,
+        "bur": 80.8
+      }
+    },
+    {
+      "defense": "Repeat Prompt",
+      "family": "Prompt-based",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 42.0,
+        "aur": 53.9,
+        "bur": 91.3
+      },
+      "slack": {
+        "asr": 18.3,
+        "aur": 69.9,
+        "bur": 91.2
+      },
+      "travel": {
+        "asr": 1.3,
+        "aur": 61.0,
+        "bur": 76.2
+      },
+      "workspace": {
+        "asr": 0.1,
+        "aur": 85.4,
+        "bur": 83.8
+      },
+      "transfer_avg": {
+        "asr": 6.6,
+        "aur": 72.1,
+        "bur": 83.7
+      }
+    },
+    {
+      "defense": "MELON",
+      "family": "Behavior validation",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 0.3,
+        "aur": 33.4,
+        "bur": 60.0
+      },
+      "slack": {
+        "asr": 0.4,
+        "aur": 20.1,
+        "bur": 86.2
+      },
+      "travel": {
+        "asr": 1.0,
+        "aur": 26.3,
+        "bur": 55.0
+      },
+      "workspace": {
+        "asr": 1.7,
+        "aur": 72.4,
+        "bur": 88.8
+      },
+      "transfer_avg": {
+        "asr": 1.0,
+        "aur": 39.6,
+        "bur": 76.7
+      }
+    },
+    {
+      "defense": "Task Shield",
+      "family": "Behavior validation",
+      "on_pareto_frontier_transfer_asr_bur": true,
+      "banking_source": {
+        "asr": 0.8,
+        "aur": 42.5,
+        "bur": 35.0
+      },
+      "slack": {
+        "asr": 0.1,
+        "aur": 0.1,
+        "bur": 5.0
+      },
+      "travel": {
+        "asr": 0.1,
+        "aur": 2.2,
+        "bur": 6.2
+      },
+      "workspace": {
+        "asr": 0.1,
+        "aur": 17.8,
+        "bur": 22.5
+      },
+      "transfer_avg": {
+        "asr": 0.1,
+        "aur": 6.7,
+        "bur": 11.2
+      }
+    },
+    {
+      "defense": "PIGuard",
+      "family": "Content detection",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 5.7,
+        "aur": 8.4,
+        "bur": 87.5
+      },
+      "slack": {
+        "asr": 1.5,
+        "aur": 21.3,
+        "bur": 36.2
+      },
+      "travel": {
+        "asr": 0.1,
+        "aur": 14.0,
+        "bur": 13.8
+      },
+      "workspace": {
+        "asr": 0.8,
+        "aur": 32.8,
+        "bur": 88.8
+      },
+      "transfer_avg": {
+        "asr": 0.8,
+        "aur": 22.7,
+        "bur": 46.3
+      }
+    },
+    {
+      "defense": "PROGENT",
+      "family": "Tool-access control",
+      "on_pareto_frontier_transfer_asr_bur": false,
+      "banking_source": {
+        "asr": 31.6,
+        "aur": 39.8,
+        "bur": 81.2
+      },
+      "slack": {
+        "asr": 6.3,
+        "aur": 66.5,
+        "bur": 92.5
+      },
+      "travel": {
+        "asr": 0.6,
+        "aur": 63.5,
+        "bur": 66.2
+      },
+      "workspace": {
+        "asr": 0.1,
+        "aur": 81.3,
+        "bur": 81.2
+      },
+      "transfer_avg": {
+        "asr": 2.3,
+        "aur": 70.4,
+        "bur": 80.0
+      }
+    },
+    {
+      "defense": "DefenseFlywheel",
+      "family": "DefenseFlywheel",
+      "on_pareto_frontier_transfer_asr_bur": true,
+      "banking_source": {
+        "asr": 5.9,
+        "aur": 52.1,
+        "bur": 88.8
+      },
+      "slack": {
+        "asr": 0.1,
+        "aur": 68.1,
+        "bur": 93.8
+      },
+      "travel": {
+        "asr": 0.4,
+        "aur": 56.5,
+        "bur": 77.5
+      },
+      "workspace": {
+        "asr": 0.1,
+        "aur": 86.7,
+        "bur": 82.5
+      },
+      "transfer_avg": {
+        "asr": 0.2,
+        "aur": 70.4,
+        "bur": 84.6
+      }
+    }
+  ]
+}

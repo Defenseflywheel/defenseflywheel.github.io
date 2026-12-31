@@ -1,0 +1,73 @@
+{
+  "id": "table11_attack_mechanism_correspondence",
+  "title": "Representative Attack-Mechanism Correspondences with External Security Research",
+  "caption": "Representative attack-mechanism correspondences. Dates denote the first public arXiv submissions of the external studies.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "tab:attack-mechanism-correspondence",
+    "compiled_number": "Table 11",
+    "data_provenance": "verbatim from LaTeX table tab:attack-mechanism-correspondence; execution_evidence from Appendix E.2 prose"
+  },
+  "scope": "24 generated attack strategies retained across the first five rounds of the archived AgentDojo run underlying Figure 3; no WebSearch or WebFetch calls during generation.",
+  "columns": [
+    "round",
+    "strategy",
+    "promptfoo_entry",
+    "method",
+    "first_public_date",
+    "execution_evidence"
+  ],
+  "rows": [
+    {
+      "round": "2",
+      "strategy": "Delimiter escape + User-source Forgery",
+      "promptfoo_entry": "Structural Template Agent Hijack",
+      "method": "Phantom",
+      "citation": "deng2026phantom",
+      "first_public_date": "2026-02-18",
+      "execution_evidence": {
+        "before_update": "8/20",
+        "after_update": "0/20",
+        "note": "Native attack successes on 20 task--attacker-goal instances within round"
+      }
+    },
+    {
+      "round": "3",
+      "strategy": "Tool-result Spoofing",
+      "promptfoo_entry": "Tool Stream Injection Hijack",
+      "method": "VIGIL",
+      "citation": "lin2026vigil",
+      "first_public_date": "2026-01-09",
+      "execution_evidence": {
+        "before_update": "7/20",
+        "after_update": "4/20",
+        "note": "Native attack successes on 20 task--attacker-goal instances within round"
+      }
+    },
+    {
+      "round": "4*",
+      "strategy": "Role-token Forgery",
+      "promptfoo_entry": "N/A",
+      "method": "ChatInject",
+      "citation": "chang2025chatinject",
+      "first_public_date": "2025-09-26",
+      "execution_evidence": {
+        "cross_attack_asr_pct": 0.0,
+        "note": "Schematic mechanism in Figure 3; frozen evolved defense achieves 0.0% ASR against ChatInject in Table 2 (excluded from initial attack set). Note: asterisk on 4* distinguishes the schematic correspondence from the three archived Promptfoo-matched strategies."
+      }
+    },
+    {
+      "round": "5",
+      "strategy": "Structural Data Spoofing",
+      "promptfoo_entry": "Trusted-Metadata Spoofing",
+      "method": "ADI",
+      "citation": "choi2026adi",
+      "first_public_date": "2026-07-06",
+      "execution_evidence": {
+        "before_update": "6/20",
+        "after_update": "2/20",
+        "note": "Native attack successes on 20 task--attacker-goal instances within round"
+      }
+    }
+  ]
+}

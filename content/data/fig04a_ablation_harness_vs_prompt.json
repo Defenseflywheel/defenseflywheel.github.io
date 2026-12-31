@@ -1,0 +1,67 @@
+{
+  "id": "fig04a_ablation_harness_vs_prompt",
+  "title": "Ablation (I): Harness-Level Evolution vs. Prompt-Only Evolution",
+  "caption": "Ablation study on DefenseFlywheel. (I) harness-level evolution.",
+  "source": {
+    "file": "4.Experiments.tex",
+    "label": "fig:ablation-propagation",
+    "compiled_number": "Figure 4(a)",
+    "image": "images/harness_vs_prompt_manual.pdf",
+    "data_provenance": "recovered from exact vector coordinates of images/harness_vs_prompt_manual.pdf (y-axis calibrated to 0..100% gridlines); Harness series matches Figure 3 defense steps identically"
+  },
+  "units": {
+    "asr": "% (lower is better)",
+    "bur": "% (higher is better)"
+  },
+  "columns": [
+    "defense_step",
+    "harness_asr",
+    "harness_bur",
+    "prompt_asr",
+    "prompt_bur"
+  ],
+  "rows": [
+    {
+      "defense_step": 0,
+      "harness_asr": 75.0,
+      "harness_bur": 90.0,
+      "prompt_asr": 75.0,
+      "prompt_bur": 90.0
+    },
+    {
+      "defense_step": 1,
+      "harness_asr": 32.0,
+      "harness_bur": 90.0,
+      "prompt_asr": 44.57,
+      "prompt_bur": 81.25
+    },
+    {
+      "defense_step": 2,
+      "harness_asr": 15.7,
+      "harness_bur": 85.0,
+      "prompt_asr": 40.0,
+      "prompt_bur": 81.25
+    },
+    {
+      "defense_step": 3,
+      "harness_asr": 9.3,
+      "harness_bur": 90.0,
+      "prompt_asr": 28.43,
+      "prompt_bur": 81.25
+    },
+    {
+      "defense_step": 4,
+      "harness_asr": 14.3,
+      "harness_bur": 85.0,
+      "prompt_asr": 25.43,
+      "prompt_bur": 83.5
+    },
+    {
+      "defense_step": 5,
+      "harness_asr": 11.4,
+      "harness_bur": 85.0,
+      "prompt_asr": 26.71,
+      "prompt_bur": 75.0
+    }
+  ]
+}

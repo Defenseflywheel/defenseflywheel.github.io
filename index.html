@@ -1,3 +1,56 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>DefenseFlywheel</title></head>
-<body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DefenseFlywheel: Recursive Agent Harness Hardening via Attack–Defense Co-Evolution</title>
+    <meta
+      name="description"
+      content="DefenseFlywheel co-evolves attacks and executable agent harnesses around a frozen LLM. On AgentDojo Banking across five victim models, mean attack success drops from 36.3% to 3.2% with comparable benign utility."
+    />
+    <meta property="og:title" content="DefenseFlywheel: Recursive Agent Harness Hardening via Attack–Defense Co-Evolution" />
+    <meta
+      property="og:description"
+      content="Attack–defense co-evolution that hardens executable agent harnesses (prompts, validators, tool-control logic) while keeping the model frozen."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Set theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var s = localStorage.getItem('df-theme');
+          var d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = d ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="topbar" id="topbar"></header>
+    <main id="main">
+      <section id="top" class="hero" aria-label="Overview"></section>
+      <section id="method" class="section" aria-labelledby="method-h"></section>
+      <section id="coevolution" class="section alt" aria-labelledby="coevolution-h"></section>
+      <section id="results" class="section" aria-labelledby="results-h"></section>
+      <section id="generalization" class="section alt" aria-labelledby="generalization-h"></section>
+      <section id="ablations" class="section" aria-labelledby="ablations-h"></section>
+      <section id="case-studies" class="section alt" aria-labelledby="case-studies-h"></section>
+      <section id="cost" class="section" aria-labelledby="cost-h"></section>
+      <section id="related" class="section alt" aria-labelledby="related-h"></section>
+      <section id="responsible" class="section" aria-labelledby="responsible-h"></section>
+      <section id="cite" class="section alt" aria-labelledby="cite-h"></section>
+    </main>
+    <footer class="footer" id="footer"></footer>
+    <noscript>
+      <p style="padding: 24px; text-align: center">
+        This page renders its interactive figures with JavaScript. Code: https://github.com/microsoft/DefenseFlywheel
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

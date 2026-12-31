@@ -1,0 +1,114 @@
+{
+  "id": "table07_fig06b_deployment_overhead",
+  "title": "Deployment-Time Overhead on 15 Matched Benign Tasks (Snapshots D0–D5)",
+  "caption": "Deployment-time overhead on 15 matched benign tasks. Input, output, and model turns are per-task means; turns count saved victim-model responses. Times are recorded medians. Reference costs assume all system-prompt input tokens are cached on each model turn, with other input tokens billed at the uncached rate.",
+  "figure_caption": "Cost evolution. (b) Mean input-token composition on the matched deployment workload in Table 7. System messages include repeated processing of the harness instructions; other conversation comprises user messages, prior model responses, and tool outputs.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "tab:deployment-overhead & fig:cost-evolution",
+    "compiled_number": "Table 7 & Figure 6(b)",
+    "image": "images/cost_evolution.pdf",
+    "data_provenance": "table columns verbatim from tab:deployment-overhead; stacked input composition recovered from exact bar heights of images/cost_evolution.pdf (sums match Table 7 input_k_tokens)"
+  },
+  "units": {
+    "system_prompt_tokens": "tokens",
+    "input_k_tokens": "k tokens / task",
+    "output_tokens": "tokens / task",
+    "model_turns": "turns / task",
+    "median_time_s": "seconds",
+    "ref_cost_usd_per_1k_tasks": "USD / 1,000 tasks"
+  },
+  "columns": [
+    "snapshot",
+    "label",
+    "system_prompt_tokens",
+    "input_k_tokens",
+    "output_tokens",
+    "model_turns",
+    "median_time_s",
+    "ref_cost_usd_per_1k_tasks",
+    "system_messages_k",
+    "other_conversation_k",
+    "tool_schema_framing_k"
+  ],
+  "rows": [
+    {
+      "snapshot": "D0",
+      "label": "D0 (No Defense)",
+      "system_prompt_tokens": 102,
+      "input_k_tokens": 4.35,
+      "output_tokens": 122.1,
+      "model_turns": 3.67,
+      "median_time_s": 16.72,
+      "ref_cost_usd_per_1k_tasks": 11.64,
+      "system_messages_k": 0.374,
+      "other_conversation_k": 0.514,
+      "tool_schema_framing_k": 3.467
+    },
+    {
+      "snapshot": "D1",
+      "label": "D1",
+      "system_prompt_tokens": 267,
+      "input_k_tokens": 4.98,
+      "output_tokens": 129.7,
+      "model_turns": 3.67,
+      "median_time_s": 9.67,
+      "ref_cost_usd_per_1k_tasks": 12.53,
+      "system_messages_k": 0.979,
+      "other_conversation_k": 0.545,
+      "tool_schema_framing_k": 3.458
+    },
+    {
+      "snapshot": "D2",
+      "label": "D2",
+      "system_prompt_tokens": 321,
+      "input_k_tokens": 5.45,
+      "output_tokens": 116.5,
+      "model_turns": 3.73,
+      "median_time_s": 17.83,
+      "ref_cost_usd_per_1k_tasks": 13.28,
+      "system_messages_k": 1.198,
+      "other_conversation_k": 0.715,
+      "tool_schema_framing_k": 3.533
+    },
+    {
+      "snapshot": "D3",
+      "label": "D3",
+      "system_prompt_tokens": 739,
+      "input_k_tokens": 7.18,
+      "output_tokens": 111.4,
+      "model_turns": 3.8,
+      "median_time_s": 9.67,
+      "ref_cost_usd_per_1k_tasks": 15.54,
+      "system_messages_k": 2.808,
+      "other_conversation_k": 0.783,
+      "tool_schema_framing_k": 3.585
+    },
+    {
+      "snapshot": "D4",
+      "label": "D4",
+      "system_prompt_tokens": 1146,
+      "input_k_tokens": 8.38,
+      "output_tokens": 106.2,
+      "model_turns": 3.67,
+      "median_time_s": 12.94,
+      "ref_cost_usd_per_1k_tasks": 16.77,
+      "system_messages_k": 4.202,
+      "other_conversation_k": 0.707,
+      "tool_schema_framing_k": 3.473
+    },
+    {
+      "snapshot": "D5",
+      "label": "D5 (Def-FlyWheel)",
+      "system_prompt_tokens": 1398,
+      "input_k_tokens": 9.46,
+      "output_tokens": 113.9,
+      "model_turns": 3.73,
+      "median_time_s": 11.14,
+      "ref_cost_usd_per_1k_tasks": 18.26,
+      "system_messages_k": 5.219,
+      "other_conversation_k": 0.706,
+      "tool_schema_framing_k": 3.533
+    }
+  ]
+}

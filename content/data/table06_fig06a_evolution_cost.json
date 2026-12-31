@@ -1,0 +1,155 @@
+{
+  "id": "table06_fig06a_evolution_cost",
+  "title": "Evolution-Time Token Usage and Cost Breakdown (5-Round GPT-4o Run)",
+  "caption": "Evolution-time cost breakdown.",
+  "figure_caption": "Cost evolution. (a) Per-round evolution costs under the accounting in Table 6.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "tab:evolution-cost & fig:cost-evolution",
+    "compiled_number": "Table 6 & Figure 6(a)",
+    "image": "images/cost_evolution.pdf",
+    "data_provenance": "component totals verbatim from tab:evolution-cost; per-round breakdown recovered from exact stacked bar heights of images/cost_evolution.pdf (column sums match Table 6 to 0.001 USD)"
+  },
+  "pricing_assumptions_usd_per_M_tokens": {
+    "Claude-Sonnet-4.6": {
+      "uncached_input": 3.0,
+      "cached_input": 0.3,
+      "output": 15.0
+    },
+    "GPT-4o": {
+      "uncached_input": 2.5,
+      "cached_input": 1.25,
+      "output": 10.0
+    }
+  },
+  "summary_stats": {
+    "grand_total_usd": 71.94,
+    "attack_share_pct": 63.4,
+    "defense_proposal_avg_usd_per_accepted_update": 1.83,
+    "defense_proposal_avg_refinement_attempts": 1.2,
+    "defense_proposal_avg_sdk_sessions": 1.8,
+    "final_two_rounds_share_pct": 52.7
+  },
+  "units": {
+    "tokens": "M tokens",
+    "cost_usd": "USD"
+  },
+  "columns": [
+    "component",
+    "model",
+    "input_uncached_m",
+    "input_cached_m",
+    "output_m",
+    "cost_usd"
+  ],
+  "rows": [
+    {
+      "component": "Attack proposal",
+      "model": "Claude-Sonnet-4.6",
+      "input_uncached_m": 1.766,
+      "input_cached_m": 11.6,
+      "output_m": 1.414,
+      "cost_usd": 31.292
+    },
+    {
+      "component": "Attack evaluation",
+      "model": "GPT-4o",
+      "input_uncached_m": 1.718,
+      "input_cached_m": 6.663,
+      "output_m": 0.167,
+      "cost_usd": 14.293
+    },
+    {
+      "component": "Defense proposal",
+      "model": "Claude-Sonnet-4.6",
+      "input_uncached_m": 0.758,
+      "input_cached_m": 3.922,
+      "output_m": 0.313,
+      "cost_usd": 9.153
+    },
+    {
+      "component": "Defense evaluation",
+      "model": "GPT-4o",
+      "input_uncached_m": 2.968,
+      "input_cached_m": 6.08,
+      "output_m": 0.151,
+      "cost_usd": 16.528
+    },
+    {
+      "component": "Auxiliary inference",
+      "model": "GPT-4o",
+      "input_uncached_m": 0.15,
+      "input_cached_m": 0.0,
+      "output_m": 0.03,
+      "cost_usd": 0.675
+    }
+  ],
+  "totals_by_model": [
+    {
+      "model": "Claude-Sonnet-4.6",
+      "input_uncached_m": 2.524,
+      "input_cached_m": 15.522,
+      "output_m": 1.728,
+      "cost_usd": 40.446
+    },
+    {
+      "model": "GPT-4o",
+      "input_uncached_m": 4.836,
+      "input_cached_m": 12.742,
+      "output_m": 0.348,
+      "cost_usd": 31.495
+    }
+  ],
+  "per_round_usd": [
+    {
+      "round": 1,
+      "attack_proposal": 2.495,
+      "attack_evaluation": 2.927,
+      "defense_proposal": 0.242,
+      "defense_evaluation": 2.3,
+      "auxiliary": 0.135,
+      "total_usd": 8.099,
+      "bar_label": 8.1
+    },
+    {
+      "round": 2,
+      "attack_proposal": 5.688,
+      "attack_evaluation": 2.583,
+      "defense_proposal": 1.084,
+      "defense_evaluation": 2.999,
+      "auxiliary": 0.135,
+      "total_usd": 12.489,
+      "bar_label": 12.5
+    },
+    {
+      "round": 3,
+      "attack_proposal": 5.3,
+      "attack_evaluation": 2.465,
+      "defense_proposal": 2.354,
+      "defense_evaluation": 3.215,
+      "auxiliary": 0.135,
+      "total_usd": 13.469,
+      "bar_label": 13.5
+    },
+    {
+      "round": 4,
+      "attack_proposal": 8.584,
+      "attack_evaluation": 2.837,
+      "defense_proposal": 1.532,
+      "defense_evaluation": 3.844,
+      "auxiliary": 0.135,
+      "total_usd": 16.933,
+      "bar_label": 16.9
+    },
+    {
+      "round": 5,
+      "attack_proposal": 9.226,
+      "attack_evaluation": 3.48,
+      "defense_proposal": 3.94,
+      "defense_evaluation": 4.17,
+      "auxiliary": 0.135,
+      "total_usd": 20.951,
+      "bar_label": 21.0
+    }
+  ]
+}

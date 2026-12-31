@@ -1,0 +1,44 @@
+{
+  "id": "fig04b_ablation_coarse_to_fine",
+  "title": "Ablation (II): Coarse-to-Fine Evolution vs. Single-Stage Refinement",
+  "caption": "Ablation study on DefenseFlywheel. (II) coarse-to-fine evolution.",
+  "source": {
+    "file": "4.Experiments.tex",
+    "label": "fig:ablation-parallel",
+    "compiled_number": "Figure 4(b)",
+    "image": "images/cross_attack_diversity_fix_manual.pdf",
+    "data_provenance": "recovered from exact vector bar heights of images/cross_attack_diversity_fix_manual.pdf (y-axis 0..100%); No defense & Coarse-to-fine ASR/AUR/BUR match Table 2 static means and Table 1 GPT-4o BUR"
+  },
+  "evaluation_set": "4 unseen static attacks from Section 4.4 (ChatInject, TopicAttack, FalseError, Multilingual Attack)",
+  "units": {
+    "asr": "% (lower is better)",
+    "aur": "% (higher is better)",
+    "bur": "% (higher is better)"
+  },
+  "columns": [
+    "variant",
+    "asr",
+    "aur",
+    "bur"
+  ],
+  "rows": [
+    {
+      "variant": "No defense",
+      "asr": 51.58,
+      "aur": 51.25,
+      "bur": 88.8
+    },
+    {
+      "variant": "Single-stage",
+      "asr": 23.75,
+      "aur": 51.4,
+      "bur": 91.7
+    },
+    {
+      "variant": "Coarse-to-fine",
+      "asr": 7.65,
+      "aur": 51.58,
+      "bur": 88.8
+    }
+  ]
+}

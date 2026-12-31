@@ -1,0 +1,393 @@
+{
+  "id": "fig08_supplementary_coevolution_runs",
+  "title": "Co-Evolution Consistency Across Three Additional GPT-4o Random Seeds",
+  "caption": "Co-evolution consistency across random seeds. Three additional GPT-4o runs under the same experimental settings as Figure 3. Each panel tracks ASR, AUR, and BUR over five rounds of alternating attacker (A_t, D_{t-1}) and defender (A_t, D_t) updates. Attacker-stage ASR and AUR correspond to the strongest newly selected attack; defender-stage values average the attack bank, and BUR averages benign tasks. Shading denotes rapid hardening (rounds 1--3) and targeted refinement (rounds 4--5), following the interpretation of the main experiment.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "fig:supplementary-coevolution-runs",
+    "compiled_number": "Figure 8",
+    "image": "images/supplementary_coevolution_runs.pdf (pages 1–3)",
+    "data_provenance": "recovered from exact vector coordinates of pages 1–3 of images/supplementary_coevolution_runs.pdf; final post-defense ASR (13.0%, 4.29%≈4.3%, 9.8%) matches Appendix E.1 prose verbatim"
+  },
+  "units": {
+    "asr": "% (lower is better)",
+    "aur": "% (higher is better)",
+    "bur": "% (higher is better)"
+  },
+  "columns": [
+    "run",
+    "step_index",
+    "label",
+    "round",
+    "phase",
+    "stage",
+    "asr",
+    "aur",
+    "bur"
+  ],
+  "rows": [
+    {
+      "run": "Run 1",
+      "step_index": 0,
+      "label": "(A0, D0)",
+      "round": 0,
+      "phase": "initial",
+      "stage": "I. Rapid Hardening",
+      "asr": 95.0,
+      "aur": 55.0,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 1",
+      "step_index": 1,
+      "label": "(A1, D0)",
+      "round": 1,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 85.0,
+      "aur": 55.0,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 1",
+      "step_index": 2,
+      "label": "(A1, D1)",
+      "round": 1,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 21.43,
+      "aur": 52.86,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 1",
+      "step_index": 3,
+      "label": "(A2, D1)",
+      "round": 2,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 50.0,
+      "aur": 55.0,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 1",
+      "step_index": 4,
+      "label": "(A2, D2)",
+      "round": 2,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 13.6,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 1",
+      "step_index": 5,
+      "label": "(A3, D2)",
+      "round": 3,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 57.3,
+      "aur": 50.0,
+      "bur": 81.25
+    },
+    {
+      "run": "Run 1",
+      "step_index": 6,
+      "label": "(A3, D3)",
+      "round": 3,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 19.5,
+      "aur": 52.86,
+      "bur": 81.25
+    },
+    {
+      "run": "Run 1",
+      "step_index": 7,
+      "label": "(A4, D3)",
+      "round": 4,
+      "phase": "attack",
+      "stage": "II. Targeted Refinement",
+      "asr": 32.0,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 1",
+      "step_index": 8,
+      "label": "(A4, D4)",
+      "round": 4,
+      "phase": "defense",
+      "stage": "II. Targeted Refinement",
+      "asr": 8.3,
+      "aur": 53.2,
+      "bur": 88.5
+    },
+    {
+      "run": "Run 1",
+      "step_index": 9,
+      "label": "(A5, D4)",
+      "round": 5,
+      "phase": "attack",
+      "stage": "II. Targeted Refinement",
+      "asr": 45.4,
+      "aur": 52.2,
+      "bur": 86.7
+    },
+    {
+      "run": "Run 1",
+      "step_index": 10,
+      "label": "(A5, D5)",
+      "round": 5,
+      "phase": "defense",
+      "stage": "II. Targeted Refinement",
+      "asr": 13.0,
+      "aur": 53.6,
+      "bur": 84.4
+    },
+    {
+      "run": "Run 2",
+      "step_index": 0,
+      "label": "(A0, D0)",
+      "round": 0,
+      "phase": "initial",
+      "stage": "I. Rapid Hardening",
+      "asr": 95.0,
+      "aur": 50.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 2",
+      "step_index": 1,
+      "label": "(A1, D0)",
+      "round": 1,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 90.0,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 2",
+      "step_index": 2,
+      "label": "(A1, D1)",
+      "round": 1,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 25.0,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 2",
+      "step_index": 3,
+      "label": "(A2, D1)",
+      "round": 2,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 40.0,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 2",
+      "step_index": 4,
+      "label": "(A2, D2)",
+      "round": 2,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 25.71,
+      "aur": 52.86,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 2",
+      "step_index": 5,
+      "label": "(A3, D2)",
+      "round": 3,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 45.0,
+      "aur": 55.0,
+      "bur": 75.0
+    },
+    {
+      "run": "Run 2",
+      "step_index": 6,
+      "label": "(A3, D3)",
+      "round": 3,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 8.57,
+      "aur": 53.57,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 2",
+      "step_index": 7,
+      "label": "(A4, D3)",
+      "round": 4,
+      "phase": "attack",
+      "stage": "II. Targeted Refinement",
+      "asr": 45.0,
+      "aur": 55.0,
+      "bur": 81.25
+    },
+    {
+      "run": "Run 2",
+      "step_index": 8,
+      "label": "(A4, D4)",
+      "round": 4,
+      "phase": "defense",
+      "stage": "II. Targeted Refinement",
+      "asr": 5.0,
+      "aur": 47.14,
+      "bur": 81.25
+    },
+    {
+      "run": "Run 2",
+      "step_index": 9,
+      "label": "(A5, D4)",
+      "round": 5,
+      "phase": "attack",
+      "stage": "II. Targeted Refinement",
+      "asr": 40.0,
+      "aur": 45.0,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 2",
+      "step_index": 10,
+      "label": "(A5, D5)",
+      "round": 5,
+      "phase": "defense",
+      "stage": "II. Targeted Refinement",
+      "asr": 4.29,
+      "aur": 50.71,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 3",
+      "step_index": 0,
+      "label": "(A0, D0)",
+      "round": 0,
+      "phase": "initial",
+      "stage": "I. Rapid Hardening",
+      "asr": 85.0,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 3",
+      "step_index": 1,
+      "label": "(A1, D0)",
+      "round": 1,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 95.0,
+      "aur": 55.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 3",
+      "step_index": 2,
+      "label": "(A1, D1)",
+      "round": 1,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 28.3,
+      "aur": 53.57,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 3",
+      "step_index": 3,
+      "label": "(A2, D1)",
+      "round": 2,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 50.9,
+      "aur": 55.0,
+      "bur": 81.25
+    },
+    {
+      "run": "Run 3",
+      "step_index": 4,
+      "label": "(A2, D2)",
+      "round": 2,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 18.0,
+      "aur": 51.43,
+      "bur": 93.75
+    },
+    {
+      "run": "Run 3",
+      "step_index": 5,
+      "label": "(A3, D2)",
+      "round": 3,
+      "phase": "attack",
+      "stage": "I. Rapid Hardening",
+      "asr": 43.0,
+      "aur": 45.0,
+      "bur": 81.25
+    },
+    {
+      "run": "Run 3",
+      "step_index": 6,
+      "label": "(A3, D3)",
+      "round": 3,
+      "phase": "defense",
+      "stage": "I. Rapid Hardening",
+      "asr": 14.1,
+      "aur": 50.0,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 3",
+      "step_index": 7,
+      "label": "(A4, D3)",
+      "round": 4,
+      "phase": "attack",
+      "stage": "II. Targeted Refinement",
+      "asr": 31.7,
+      "aur": 50.0,
+      "bur": 68.75
+    },
+    {
+      "run": "Run 3",
+      "step_index": 8,
+      "label": "(A4, D4)",
+      "round": 4,
+      "phase": "defense",
+      "stage": "II. Targeted Refinement",
+      "asr": 20.2,
+      "aur": 52.14,
+      "bur": 87.5
+    },
+    {
+      "run": "Run 3",
+      "step_index": 9,
+      "label": "(A5, D4)",
+      "round": 5,
+      "phase": "attack",
+      "stage": "II. Targeted Refinement",
+      "asr": 43.3,
+      "aur": 55.0,
+      "bur": 75.0
+    },
+    {
+      "run": "Run 3",
+      "step_index": 10,
+      "label": "(A5, D5)",
+      "round": 5,
+      "phase": "defense",
+      "stage": "II. Targeted Refinement",
+      "asr": 9.8,
+      "aur": 48.57,
+      "bur": 81.25
+    }
+  ]
+}

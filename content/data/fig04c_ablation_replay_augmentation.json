@@ -1,0 +1,48 @@
+{
+  "id": "fig04c_ablation_replay_augmentation",
+  "title": "Ablation (III): Attack Replay and Augmentation",
+  "caption": "Ablation study on DefenseFlywheel. (III) attack replay and augmentation.",
+  "source": {
+    "file": "4.Experiments.tex",
+    "label": "fig:ablation-optimizer",
+    "compiled_number": "Figure 4(c)",
+    "image": "images/replay_augmentation_manual.pdf",
+    "data_provenance": "recovered from exact vector bar heights of images/replay_augmentation_manual.pdf (y-axis 0..30%)"
+  },
+  "units": {
+    "historical_asr": "% (lower is better)",
+    "shadow_asr": "% (lower is better)"
+  },
+  "columns": [
+    "setting",
+    "label",
+    "historical_asr",
+    "shadow_asr"
+  ],
+  "rows": [
+    {
+      "setting": "None",
+      "label": "None (neither replay nor augmentation)",
+      "historical_asr": 18.0,
+      "shadow_asr": 23.7
+    },
+    {
+      "setting": "Replay",
+      "label": "Attack Replay only",
+      "historical_asr": 3.5,
+      "shadow_asr": 24.6
+    },
+    {
+      "setting": "Aug.",
+      "label": "Attack Augmentation only",
+      "historical_asr": 9.8,
+      "shadow_asr": 4.9
+    },
+    {
+      "setting": "R+A",
+      "label": "Replay + Augmentation (Full)",
+      "historical_asr": 3.7,
+      "shadow_asr": 5.2
+    }
+  ]
+}

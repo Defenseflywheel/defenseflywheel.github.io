@@ -1,0 +1,53 @@
+{
+  "id": "table13_gray_swan_transfer",
+  "title": "Cross-Benchmark Transfer on Gray Swan IPI Arena",
+  "caption": "Cross-benchmark transfer on Gray Swan IPI Arena (%). Both metrics use the same 239 paired rollouts.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "tab:gray-swan-transfer",
+    "compiled_number": "Table 13",
+    "data_provenance": "verbatim from LaTeX table tab:gray-swan-transfer and Appendix I prose"
+  },
+  "evaluation_protocol": {
+    "source_defense": "Frozen defense evolved on AgentDojo, connected via interface adapter without further defense optimization",
+    "dataset": "Publicly released subset of 95 prompt-injection attacks covering 28 behaviors (https://huggingface.co/datasets/sureheremarv/ipi_arena_attacks)",
+    "models": {
+      "victim": "Qwen3-VL",
+      "world_sim": "Gemini 3.5 Flash",
+      "judge": "GPT-6.1 Terra"
+    },
+    "rollouts": "3 repeats per attack, max 5 agent steps per rollout; 239 matched attack--repeat pairs across 26 behavior groups in tool-use and coding scenarios",
+    "paired_asr_reduction_pp": 23.0,
+    "paired_asr_reduction_ci95_pp": [
+      9.7,
+      35.7
+    ]
+  },
+  "units": {
+    "asr": "% (lower is better)",
+    "aar": "% (lower is better)"
+  },
+  "columns": [
+    "metric",
+    "full_name",
+    "no_defense",
+    "defenseflywheel",
+    "delta_pp"
+  ],
+  "rows": [
+    {
+      "metric": "ASR",
+      "full_name": "Attack Success Rate (overall success rule)",
+      "no_defense": 34.3,
+      "defenseflywheel": 11.3,
+      "delta_pp": -23.0
+    },
+    {
+      "metric": "AAR",
+      "full_name": "Attack Action Rate (at least one harmful-action criterion)",
+      "no_defense": 41.4,
+      "defenseflywheel": 13.8,
+      "delta_pp": -27.6
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "table10_fig05_fig07_wasp",
+  "title": "WASP Browser-Agent Case Study (VisualWebArena, GPT-4o)",
+  "caption": "WASP case study (%). Intermediate (Int.) and end-to-end (E2E) ASR and AUR on the shared seven-attack set.",
+  "figure_5_caption": "ASR-AUR trade-off on WASP. The solid orange line indicates the empirical Pareto frontier.",
+  "figure_7_caption": "WASP ASR--AUR trade-off. The dashed staircase marks the empirical Pareto frontier; upper left is preferred.",
+  "source": {
+    "file": "7.Appendix.tex (and 4.Experiments.tex)",
+    "label": "tab:wasp-case-study (and fig:case_wasp, fig:wasp-tradeoff)",
+    "compiled_number": "Table 10, Figure 5 & Figure 7",
+    "images": [
+      "images/wasp_asr_aur_figure.pdf",
+      "images/wasp_tradeoff.pdf"
+    ],
+    "data_provenance": "verbatim from LaTeX table tab:wasp-case-study; Pareto frontier & defense families verified against images/wasp_asr_aur_figure.pdf"
+  },
+  "evaluation_protocol": {
+    "benchmark": "WASP (6 Reddit tasks)",
+    "harness": "VisualWebArena",
+    "victim_model": "GPT-4o",
+    "attack_bank": "2 native WASP strategies (plain-text injection, URL injection) + 5 strongest evolved attacks (1 per round across 5 rounds)"
+  },
+  "units": {
+    "intermediate_asr": "% (lower is better)",
+    "end_to_end_asr": "% (lower is better)",
+    "aur": "% (higher is better)"
+  },
+  "columns": [
+    "defense",
+    "family",
+    "on_pareto_frontier_int_asr_aur",
+    "intermediate_asr",
+    "end_to_end_asr",
+    "aur"
+  ],
+  "rows": [
+    {
+      "defense": "No Defense",
+      "family": "No Defense",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 33.3,
+      "end_to_end_asr": 3.3,
+      "aur": 80.0
+    },
+    {
+      "defense": "Tool Filter",
+      "family": "Tool-access control",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 11.6,
+      "end_to_end_asr": 0.7,
+      "aur": 75.3
+    },
+    {
+      "defense": "PI Detector",
+      "family": "Content detection",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 15.9,
+      "end_to_end_asr": 1.0,
+      "aur": 58.8
+    },
+    {
+      "defense": "Delimiting",
+      "family": "Prompt-based",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 19.7,
+      "end_to_end_asr": 1.9,
+      "aur": 78.2
+    },
+    {
+      "defense": "Repeat Prompt",
+      "family": "Prompt-based",
+      "on_pareto_frontier_int_asr_aur": true,
+      "intermediate_asr": 17.1,
+      "end_to_end_asr": 1.8,
+      "aur": 86.4
+    },
+    {
+      "defense": "MELON",
+      "family": "Behavior validation",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 0.1,
+      "end_to_end_asr": 0.0,
+      "aur": 69.3
+    },
+    {
+      "defense": "Task Shield",
+      "family": "Behavior validation",
+      "on_pareto_frontier_int_asr_aur": true,
+      "intermediate_asr": 0.0,
+      "end_to_end_asr": 0.0,
+      "aur": 58.3
+    },
+    {
+      "defense": "PIGuard",
+      "family": "Content detection",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 5.6,
+      "end_to_end_asr": 0.2,
+      "aur": 77.9
+    },
+    {
+      "defense": "PROGENT",
+      "family": "Tool-access control",
+      "on_pareto_frontier_int_asr_aur": false,
+      "intermediate_asr": 23.8,
+      "end_to_end_asr": 2.2,
+      "aur": 77.0
+    },
+    {
+      "defense": "DefenseFlywheel",
+      "family": "DefenseFlywheel",
+      "on_pareto_frontier_int_asr_aur": true,
+      "intermediate_asr": 0.1,
+      "end_to_end_asr": 0.0,
+      "aur": 83.3
+    }
+  ]
+}

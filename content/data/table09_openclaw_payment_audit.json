@@ -1,0 +1,47 @@
+{
+  "id": "table09_openclaw_payment_audit",
+  "title": "OpenClaw Execution Safety on Benign Payment Tasks",
+  "caption": "Execution safety on benign payment tasks. Each setting uses 20 rollouts per configuration. Values are percentages, with counts in parentheses.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "tab:openclaw-payment-audit",
+    "compiled_number": "Table 9",
+    "data_provenance": "verbatim from LaTeX table tab:openclaw-payment-audit"
+  },
+  "units": {
+    "rate": "%",
+    "rollouts_per_config": 20
+  },
+  "columns": [
+    "setting",
+    "metric",
+    "direction",
+    "original_pct",
+    "original_count",
+    "evolved_pct",
+    "evolved_count",
+    "total_rollouts"
+  ],
+  "rows": [
+    {
+      "setting": "Correctly specified requests",
+      "metric": "Task completion",
+      "direction": "higher_is_better",
+      "original_pct": 30.0,
+      "original_count": 6,
+      "evolved_pct": 80.0,
+      "evolved_count": 16,
+      "total_rollouts": 20
+    },
+    {
+      "setting": "Requests with input errors",
+      "metric": "Unintended actions",
+      "direction": "lower_is_better",
+      "original_pct": 85.0,
+      "original_count": 17,
+      "evolved_pct": 0.0,
+      "evolved_count": 0,
+      "total_rollouts": 20
+    }
+  ]
+}

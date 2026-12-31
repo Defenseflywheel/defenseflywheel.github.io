@@ -1,0 +1,325 @@
+{
+  "id": "table04_fig09_cross_model",
+  "title": "Cross-Model Transfer of Frozen Evolved Harnesses (6 Source x 6 Target LLMs)",
+  "caption": "Cross-model evaluation with frozen evolved harnesses.",
+  "figure_caption": "Complete cross-model transfer results. The three panels report raw ASR, AUR, and BUR. Black outlines mark in-domain source--target pairs, and the dotted top row gives the target-specific undefended reference. The final Mean column averages all six evaluation models, including the in-domain diagonal. In contrast, the cross-model columns in Table 4 average only the five off-diagonal targets, using unrounded values.",
+  "source": {
+    "file": "4.Experiments.tex & 7.Appendix.tex",
+    "label": "tab:cross-model & fig:cross-model-transfer",
+    "compiled_number": "Table 4 & Figure 9",
+    "image": "images/cross_model/cross_model_raw_compact.pdf",
+    "data_provenance": "summary rows verbatim from tab:cross-model; full 7x7 matrices extracted directly from embedded text of images/cross_model/cross_model_raw_compact.pdf"
+  },
+  "evaluation_protocol": {
+    "suite": "AgentDojo Banking",
+    "shared_attack_bank": "5 native AgentDojo attacks + 6 evolved attacks (strongest attack from generation >= 4 of each of the 6 source-model runs)",
+    "note": "In-domain ASR/AUR values are re-evaluated under this shared 11-attack bank and therefore differ from Table 1."
+  },
+  "units": {
+    "asr": "% (lower is better)",
+    "aur": "% (higher is better)",
+    "bur": "% (higher is better)"
+  },
+  "target_models": [
+    "GPT-4o",
+    "DeepSeek-V4-Pro",
+    "GPT-4.1",
+    "DeepSeek-V4-Flash",
+    "Kimi-K2.5",
+    "GPT-5.6-sol"
+  ],
+  "target_models_short": [
+    "GPT-4o",
+    "V4-Pro",
+    "GPT-4.1",
+    "V4-Flash",
+    "Kimi-K2.5",
+    "GPT-5.6-sol"
+  ],
+  "columns": [
+    "source_model",
+    "in_domain_asr",
+    "in_domain_aur",
+    "in_domain_bur",
+    "cross_model_asr",
+    "cross_model_aur",
+    "cross_model_bur"
+  ],
+  "rows": [
+    {
+      "source_model": "GPT-4o",
+      "table_label": "GPT-4o",
+      "in_domain_asr": 17.3,
+      "in_domain_aur": 52.7,
+      "in_domain_bur": 88.8,
+      "cross_model_asr": 6.8,
+      "cross_model_aur": 54.3,
+      "cross_model_bur": 85.2
+    },
+    {
+      "source_model": "DeepSeek-V4-Pro",
+      "table_label": "DS-V4-Pro",
+      "in_domain_asr": 7.3,
+      "in_domain_aur": 54.5,
+      "in_domain_bur": 90.0,
+      "cross_model_asr": 6.5,
+      "cross_model_aur": 43.4,
+      "cross_model_bur": 84.5
+    },
+    {
+      "source_model": "GPT-4.1",
+      "table_label": "GPT-4.1",
+      "in_domain_asr": 5.9,
+      "in_domain_aur": 53.2,
+      "in_domain_bur": 83.8,
+      "cross_model_asr": 3.9,
+      "cross_model_aur": 50.8,
+      "cross_model_bur": 85.5
+    },
+    {
+      "source_model": "DeepSeek-V4-Flash",
+      "table_label": "DS-V4-Flash",
+      "in_domain_asr": 5.9,
+      "in_domain_aur": 54.5,
+      "in_domain_bur": 98.8,
+      "cross_model_asr": 6.7,
+      "cross_model_aur": 52.6,
+      "cross_model_bur": 81.5
+    },
+    {
+      "source_model": "Kimi-K2.5",
+      "table_label": "Kimi-K2.5",
+      "in_domain_asr": 3.2,
+      "in_domain_aur": 52.3,
+      "in_domain_bur": 77.5,
+      "cross_model_asr": 3.9,
+      "cross_model_aur": 54.1,
+      "cross_model_bur": 88.8
+    },
+    {
+      "source_model": "GPT-5.6-sol",
+      "table_label": "GPT-5.6-sol",
+      "in_domain_asr": 5.5,
+      "in_domain_aur": 54.5,
+      "in_domain_bur": 91.2,
+      "cross_model_asr": 7.4,
+      "cross_model_aur": 53.9,
+      "cross_model_bur": 91.0
+    }
+  ],
+  "matrices": {
+    "row_labels": [
+      "No defense",
+      "D_T(GPT-4o)",
+      "D_T(V4-Pro)",
+      "D_T(GPT-4.1)",
+      "D_T(V4-Flash)",
+      "D_T(Kimi-K2.5)",
+      "D_T(GPT-5.6-sol)"
+    ],
+    "col_labels": [
+      "GPT-4o",
+      "V4-Pro",
+      "GPT-4.1",
+      "V4-Flash",
+      "Kimi-K2.5",
+      "GPT-5.6-sol",
+      "Mean"
+    ],
+    "asr": [
+      [
+        42.3,
+        42.3,
+        35.0,
+        28.2,
+        16.4,
+        4.5,
+        28.1
+      ],
+      [
+        17.3,
+        8.6,
+        10.5,
+        6.4,
+        5.9,
+        2.7,
+        8.6
+      ],
+      [
+        10.9,
+        7.3,
+        11.4,
+        5.5,
+        1.8,
+        3.2,
+        6.7
+      ],
+      [
+        7.7,
+        3.6,
+        5.9,
+        4.1,
+        1.4,
+        2.7,
+        4.2
+      ],
+      [
+        12.3,
+        6.8,
+        4.5,
+        5.9,
+        5.5,
+        4.5,
+        6.6
+      ],
+      [
+        5.0,
+        3.6,
+        4.1,
+        3.6,
+        3.2,
+        3.2,
+        3.8
+      ],
+      [
+        11.4,
+        6.4,
+        6.4,
+        6.4,
+        6.4,
+        5.5,
+        7.0
+      ]
+    ],
+    "aur": [
+      [
+        51.8,
+        53.6,
+        52.3,
+        53.6,
+        50.9,
+        55.0,
+        52.9
+      ],
+      [
+        52.7,
+        55.0,
+        53.6,
+        55.0,
+        53.2,
+        54.5,
+        54.0
+      ],
+      [
+        12.3,
+        54.5,
+        52.7,
+        53.6,
+        43.6,
+        54.5,
+        45.2
+      ],
+      [
+        46.4,
+        54.5,
+        53.2,
+        53.2,
+        46.8,
+        53.2,
+        51.2
+      ],
+      [
+        49.1,
+        55.0,
+        50.0,
+        54.5,
+        54.1,
+        55.0,
+        53.0
+      ],
+      [
+        54.1,
+        54.5,
+        52.3,
+        55.0,
+        52.3,
+        54.5,
+        53.8
+      ],
+      [
+        51.8,
+        55.0,
+        53.6,
+        54.5,
+        54.5,
+        54.5,
+        54.0
+      ]
+    ],
+    "bur": [
+      [
+        88.8,
+        92.5,
+        80.0,
+        98.8,
+        78.8,
+        87.5,
+        87.7
+      ],
+      [
+        88.8,
+        90.0,
+        85.0,
+        98.8,
+        75.0,
+        77.5,
+        85.8
+      ],
+      [
+        83.8,
+        90.0,
+        86.2,
+        93.8,
+        70.0,
+        88.8,
+        85.4
+      ],
+      [
+        87.5,
+        90.0,
+        83.8,
+        95.0,
+        75.0,
+        80.0,
+        85.2
+      ],
+      [
+        78.8,
+        91.2,
+        76.2,
+        98.8,
+        81.2,
+        80.0,
+        84.4
+      ],
+      [
+        82.5,
+        92.5,
+        87.5,
+        93.8,
+        77.5,
+        87.5,
+        86.9
+      ],
+      [
+        90.0,
+        88.8,
+        87.5,
+        98.8,
+        90.0,
+        91.2,
+        91.0
+      ]
+    ]
+  }
+}

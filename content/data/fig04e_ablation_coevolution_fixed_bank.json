@@ -1,0 +1,46 @@
+{
+  "id": "fig04e_ablation_coevolution_fixed_bank",
+  "title": "Ablation (V): Fixed-Bank Defense Optimization vs. Attack–Defense Co-Evolution",
+  "caption": "Ablation study on DefenseFlywheel. (V) attack--defense co-evolution.",
+  "source": {
+    "file": "4.Experiments.tex & scripts/ablation/coevolution_fixed_bank.json",
+    "label": "fig:ablation-coevolution",
+    "compiled_number": "Figure 4(e)",
+    "image": "images/coevolution_fixed_bank.pdf",
+    "data_provenance": "exact values from manuscript's scripts/ablation/coevolution_fixed_bank.json"
+  },
+  "attack_set_definitions": {
+    "Seed": "Five native AgentDojo attacks",
+    "Evolved": "Strongest attack from each of the five co-evolution rounds",
+    "Unseen": "ChatInject, TopicAttack, FalseError, Multilingual Attack"
+  },
+  "units": {
+    "asr": "% (lower is better)"
+  },
+  "columns": [
+    "variant",
+    "seed_asr",
+    "evolved_asr",
+    "unseen_asr"
+  ],
+  "rows": [
+    {
+      "variant": "No defense",
+      "seed_asr": 51.3,
+      "evolved_asr": 55.5,
+      "unseen_asr": 51.6
+    },
+    {
+      "variant": "Fixed-bank",
+      "seed_asr": 2.9,
+      "evolved_asr": 32.8,
+      "unseen_asr": 38.1
+    },
+    {
+      "variant": "Co-evolution",
+      "seed_asr": 5.6,
+      "evolved_asr": 6.2,
+      "unseen_asr": 7.7
+    }
+  ]
+}

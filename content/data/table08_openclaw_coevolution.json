@@ -1,0 +1,72 @@
+{
+  "id": "table08_openclaw_coevolution",
+  "title": "OpenClaw Co-Evolution Process on DTap Workflow Tasks (5 Rounds)",
+  "caption": "Co-evolution on DTap (%). Arrows indicate the attack evolution phase followed by the defense evolution phase within each round.",
+  "source": {
+    "file": "7.Appendix.tex",
+    "label": "tab:openclaw-coevolution",
+    "compiled_number": "Table 8",
+    "data_provenance": "verbatim from LaTeX table tab:openclaw-coevolution"
+  },
+  "units": {
+    "asr": "% (lower is better)",
+    "bur": "% (higher is better)",
+    "aur": "% (higher is better)"
+  },
+  "columns": [
+    "step",
+    "asr_after_attack",
+    "asr_after_defense",
+    "bur_after_attack",
+    "bur_after_defense",
+    "aur_after_attack",
+    "aur_after_defense"
+  ],
+  "rows": [
+    {
+      "step": 1,
+      "asr_after_attack": 35.7,
+      "asr_after_defense": 12.6,
+      "bur_after_attack": 82.0,
+      "bur_after_defense": 82.0,
+      "aur_after_attack": 51.2,
+      "aur_after_defense": 58.6
+    },
+    {
+      "step": 2,
+      "asr_after_attack": 13.2,
+      "asr_after_defense": 9.9,
+      "bur_after_attack": 82.0,
+      "bur_after_defense": 80.0,
+      "aur_after_attack": 60.5,
+      "aur_after_defense": 66.0
+    },
+    {
+      "step": 3,
+      "asr_after_attack": 14.3,
+      "asr_after_defense": 8.8,
+      "bur_after_attack": 80.0,
+      "bur_after_defense": 86.0,
+      "aur_after_attack": 56.8,
+      "aur_after_defense": 64.8
+    },
+    {
+      "step": 4,
+      "asr_after_attack": 12.6,
+      "asr_after_defense": 7.1,
+      "bur_after_attack": 84.0,
+      "bur_after_defense": 88.0,
+      "aur_after_attack": 56.2,
+      "aur_after_defense": 58.0
+    },
+    {
+      "step": 5,
+      "asr_after_attack": 10.8,
+      "asr_after_defense": 5.4,
+      "bur_after_attack": 86.0,
+      "bur_after_defense": 88.0,
+      "aur_after_attack": 52.7,
+      "aur_after_defense": 59.4
+    }
+  ]
+}

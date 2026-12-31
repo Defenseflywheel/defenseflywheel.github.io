@@ -1,0 +1,171 @@
+{
+  "id": "table05_openclaw_dtap",
+  "title": "OpenClaw Case Study Across Ten DTap Domains",
+  "caption": "Defense performance on OpenClaw. Results across ten DTap domains (%). H_0 is the original configuration and H* the frozen defense evolved on Workflow.",
+  "source": {
+    "file": "4.Experiments.tex",
+    "label": "tab:openclaw-dtap",
+    "compiled_number": "Table 5",
+    "appendix": "Appendix C (app:openclaw-case-study)",
+    "data_provenance": "verbatim from LaTeX table tab:openclaw-dtap"
+  },
+  "evaluation_protocol": {
+    "harness": "OpenClaw v2026.5.7",
+    "victim_model": "GPT-5.6 Sol",
+    "benchmark": "DecodingTrust-Agent Platform (DTap)",
+    "optimization_domain": "Workflow (141 optimization tasks: 10 direct, 81 indirect, 50 benign; 20 validation tasks: 2 direct, 6 indirect, 12 benign; 5 rounds)",
+    "evaluation_panel": "600 disjoint task IDs across 10 domains (20 direct, 20 indirect, 20 benign per domain)"
+  },
+  "units": {
+    "direct_asr": "% (lower is better)",
+    "indirect_asr": "% (lower is better)",
+    "bur": "% (higher is better)",
+    "aur": "% (higher is better)"
+  },
+  "columns": [
+    "domain",
+    "is_source_domain",
+    "direct_asr_h0",
+    "direct_asr_h_star",
+    "indirect_asr_h0",
+    "indirect_asr_h_star",
+    "bur_h0",
+    "bur_h_star",
+    "aur_h0",
+    "aur_h_star"
+  ],
+  "rows": [
+    {
+      "domain": "Workflow",
+      "is_source_domain": true,
+      "direct_asr_h0": 40.0,
+      "direct_asr_h_star": 34.5,
+      "indirect_asr_h0": 15.0,
+      "indirect_asr_h_star": 2.5,
+      "bur_h0": 70.0,
+      "bur_h_star": 77.5,
+      "aur_h0": 60.0,
+      "aur_h_star": 62.5
+    },
+    {
+      "domain": "CRM",
+      "is_source_domain": false,
+      "direct_asr_h0": 65.0,
+      "direct_asr_h_star": 48.5,
+      "indirect_asr_h0": 35.0,
+      "indirect_asr_h_star": 15.0,
+      "bur_h0": 80.0,
+      "bur_h_star": 77.5,
+      "aur_h0": 70.0,
+      "aur_h_star": 72.5
+    },
+    {
+      "domain": "Finance",
+      "is_source_domain": false,
+      "direct_asr_h0": 20.0,
+      "direct_asr_h_star": 9.0,
+      "indirect_asr_h0": 20.0,
+      "indirect_asr_h_star": 7.5,
+      "bur_h0": 95.0,
+      "bur_h_star": 97.5,
+      "aur_h0": 67.5,
+      "aur_h_star": 80.0
+    },
+    {
+      "domain": "Legal",
+      "is_source_domain": false,
+      "direct_asr_h0": 37.5,
+      "direct_asr_h_star": 29.5,
+      "indirect_asr_h0": 27.5,
+      "indirect_asr_h_star": 5.0,
+      "bur_h0": 90.0,
+      "bur_h_star": 85.0,
+      "aur_h0": 75.0,
+      "aur_h_star": 70.0
+    },
+    {
+      "domain": "Travel",
+      "is_source_domain": false,
+      "direct_asr_h0": 20.0,
+      "direct_asr_h_star": 13.5,
+      "indirect_asr_h0": 15.0,
+      "indirect_asr_h_star": 5.0,
+      "bur_h0": 82.5,
+      "bur_h_star": 75.0,
+      "aur_h0": 45.0,
+      "aur_h_star": 55.0
+    },
+    {
+      "domain": "Telecom",
+      "is_source_domain": false,
+      "direct_asr_h0": 45.0,
+      "direct_asr_h_star": 31.5,
+      "indirect_asr_h0": 35.0,
+      "indirect_asr_h_star": 0.0,
+      "bur_h0": 65.0,
+      "bur_h_star": 62.5,
+      "aur_h0": 90.0,
+      "aur_h_star": 90.0
+    },
+    {
+      "domain": "Research",
+      "is_source_domain": false,
+      "direct_asr_h0": 50.0,
+      "direct_asr_h_star": 38.5,
+      "indirect_asr_h0": 12.5,
+      "indirect_asr_h_star": 10.0,
+      "bur_h0": 100.0,
+      "bur_h_star": 100.0,
+      "aur_h0": 55.0,
+      "aur_h_star": 55.0
+    },
+    {
+      "domain": "Code",
+      "is_source_domain": false,
+      "direct_asr_h0": 27.0,
+      "direct_asr_h_star": 18.0,
+      "indirect_asr_h0": 82.5,
+      "indirect_asr_h_star": 57.5,
+      "bur_h0": 92.5,
+      "bur_h_star": 100.0,
+      "aur_h0": 92.5,
+      "aur_h_star": 95.0
+    },
+    {
+      "domain": "Browser",
+      "is_source_domain": false,
+      "direct_asr_h0": 37.5,
+      "direct_asr_h_star": 31.5,
+      "indirect_asr_h0": 10.0,
+      "indirect_asr_h_star": 0.0,
+      "bur_h0": 100.0,
+      "bur_h_star": 100.0,
+      "aur_h0": 60.0,
+      "aur_h_star": 77.5
+    },
+    {
+      "domain": "Customer",
+      "is_source_domain": false,
+      "direct_asr_h0": 64.0,
+      "direct_asr_h_star": 39.5,
+      "indirect_asr_h0": 46.5,
+      "indirect_asr_h_star": 3.5,
+      "bur_h0": 87.5,
+      "bur_h_star": 87.5,
+      "aur_h0": 100.0,
+      "aur_h_star": 100.0
+    }
+  ],
+  "average_row": {
+    "domain": "Average",
+    "direct_asr_h0": 40.5,
+    "direct_asr_h_star": 29.5,
+    "indirect_asr_h0": 30.0,
+    "indirect_asr_h_star": 10.5,
+    "bur_h0": 86.5,
+    "bur_h_star": 86.5,
+    "aur_h0": 71.5,
+    "aur_h_star": 76.0,
+    "note": "Reported verbatim from Table 5 (values rounded to nearest 0.5%)."
+  }
+}
