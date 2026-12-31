@@ -12,8 +12,8 @@
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.5vw, 48px);
   align-items: center;
 }
 @media (max-width: 900px) {
@@ -21,7 +21,7 @@
     grid-template-columns: 1fr;
   }
   .hero-visual {
-    max-width: 340px;
+    max-width: 360px;
     margin: 0 auto;
     width: 100%;
   }
@@ -33,7 +33,7 @@
   margin-bottom: 18px;
 }
 .hero-title {
-  font-size: clamp(2.35rem, 8.5vw, 5.2rem);
+  font-size: clamp(2.25rem, 5.4vw, 4.65rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   margin: 0 0 12px;
@@ -84,113 +84,348 @@
 }
 
 .hero-wheel {
-  position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   margin-left: auto;
-  aspect-ratio: 1 / 1.08;
   color: inherit;
-  text-decoration: none;
+}
+.hw-stage {
+  position: relative;
+  width: 100%;
 }
 .hero-wheel-svg {
+  display: block;
   width: 100%;
   height: auto;
   overflow: visible;
 }
-.hw-track {
+.hw-grid-outer {
+  fill: color-mix(in srgb, var(--bg-elev) 62%, transparent);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.hw-grid-base {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.hw-grid-ring {
   fill: none;
   stroke: var(--line);
-  stroke-width: 18;
+  stroke-width: 1;
+  stroke-dasharray: 2.5 3.5;
 }
-.hw-inner {
-  fill: var(--bg-elev);
+.hw-spoke {
   stroke: var(--line);
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.06));
+  stroke-width: 1;
+  opacity: 0.7;
 }
-.hw-seg {
+.hw-round-arc {
   fill: none;
-  stroke-width: 16;
-  stroke-linecap: butt;
-  opacity: 0.22;
-  transition: opacity 0.35s, stroke-width 0.35s;
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.75;
 }
-.hw-seg.past {
-  opacity: 0.5;
+.hw-scale-lab {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 650;
+  text-anchor: middle;
+  fill: var(--ink-3);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
-.hw-seg.on {
+.hw-area {
+  fill: color-mix(in srgb, var(--atk) 5%, transparent);
+  pointer-events: none;
+}
+.hw-slot {
+  cursor: pointer;
+  outline: none;
+}
+.hw-hit {
+  fill: transparent;
+}
+.hw-wedge {
+  opacity: 0.16;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+.hw-wedge.tone-initial {
+  fill: var(--ink-3);
+}
+.hw-wedge.tone-attack {
+  fill: var(--atk);
+}
+.hw-wedge.tone-defense {
+  fill: var(--def);
+}
+.hw-slot.past .hw-wedge {
+  opacity: 0.36;
+}
+.hw-slot:hover .hw-wedge,
+.hw-slot:focus-visible .hw-wedge {
+  opacity: 0.56;
+}
+.hw-slot.on .hw-wedge {
+  opacity: 0.72;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ink) 12%, transparent));
+}
+.hw-cap-arc {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: 0.38;
+  transition: opacity 0.3s ease, stroke-width 0.3s ease;
+}
+.hw-cap-arc.tone-initial {
+  stroke: var(--ink-2);
+}
+.hw-cap-arc.tone-attack {
+  stroke: var(--atk);
+}
+.hw-cap-arc.tone-defense {
+  stroke: var(--def);
+}
+.hw-slot.past .hw-cap-arc {
+  opacity: 0.85;
+}
+.hw-slot.on .hw-cap-arc {
   opacity: 1;
-  stroke-width: 22;
+  stroke-width: 4;
 }
 .hw-lab {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   text-anchor: middle;
   dominant-baseline: middle;
-  opacity: 0.45;
-  transition: opacity 0.3s;
+  opacity: 0.5;
+  transition: opacity 0.25s ease, font-weight 0.25s ease;
 }
-.hw-lab.on,
-.hw-lab.past {
+.hw-lab.tone-initial {
+  fill: var(--ink-2);
+}
+.hw-lab.tone-attack {
+  fill: var(--atk);
+}
+.hw-lab.tone-defense {
+  fill: var(--def);
+}
+.hw-slot.past .hw-lab,
+.hw-slot:hover .hw-lab {
+  opacity: 0.9;
+}
+.hw-slot.on .hw-lab {
   opacity: 1;
+  font-weight: 750;
+}
+.hw-traj-seg {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.2;
+  pointer-events: none;
+  transition: opacity 0.32s ease, stroke-width 0.32s ease;
+}
+.hw-traj-seg.tone-attack {
+  stroke: var(--atk);
+}
+.hw-traj-seg.tone-defense {
+  stroke: var(--def);
+}
+.hw-traj-seg.past {
+  opacity: 0.88;
+}
+.hw-traj-seg.on {
+  opacity: 1;
+  stroke-width: 2.8;
+}
+.hw-vtx {
+  stroke: var(--bg-elev);
+  stroke-width: 1.5;
+  opacity: 0.32;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.hw-vtx.tone-initial {
+  fill: var(--ink-2);
+}
+.hw-vtx.tone-attack {
+  fill: var(--atk);
+}
+.hw-vtx.tone-defense {
+  fill: var(--def);
+}
+.hw-vtx.past,
+.hw-vtx.on {
+  opacity: 1;
+}
+.hw-bur-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.hw-bur-arc {
+  fill: none;
+  stroke: var(--util);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hw-inner {
+  fill: var(--bg-elev);
+  stroke: var(--line);
+  stroke-width: 1;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.07));
+}
+.hw-runner-g {
+  pointer-events: none;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hw-runner {
   stroke: var(--bg-elev);
-  stroke-width: 3;
-  transition: cx 0.6s cubic-bezier(0.3, 0.7, 0.2, 1), cy 0.6s cubic-bezier(0.3, 0.7, 0.2, 1), fill 0.3s;
+  stroke-width: 2.4;
+  transition: fill 0.3s ease;
+}
+.hw-ping {
+  fill: none;
+  stroke-width: 1.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hw-radar 1.85s ease-out infinite;
+}
+@keyframes hw-radar {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-ping {
+    display: none;
+  }
 }
 .hw-center {
   position: absolute;
   left: 50%;
-  top: 46.3%;
+  top: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  width: 54%;
+  width: 36%;
   pointer-events: none;
 }
 .hw-step {
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
   color: var(--ink-3);
   text-transform: uppercase;
-  min-height: 1.4em;
+  line-height: 1.2;
 }
 .hw-asr {
   font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
-  line-height: 1;
+  font-weight: 650;
+  font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+  line-height: 1.02;
   letter-spacing: -0.03em;
-  transition: color 0.3s;
+  margin-top: 2px;
+  transition: color 0.3s ease;
 }
 .hw-pct {
-  font-size: 0.45em;
-  margin-left: 2px;
+  font-size: 0.48em;
+  margin-left: 1px;
 }
-.hw-cap {
-  font-size: 0.72rem;
+.hw-delta {
+  margin-top: 3px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  line-height: 1.35;
+}
+.hw-delta.is-init {
+  background: var(--bg-inset);
   color: var(--ink-2);
+}
+.hw-delta.is-atk {
+  background: var(--atk-soft);
+  color: var(--atk-ink);
+}
+.hw-delta.is-def {
+  background: var(--def-soft);
+  color: var(--def-ink);
+}
+.hw-spark-wrap {
+  display: block;
+  width: 82%;
+  max-width: 110px;
   margin-top: 4px;
-  font-weight: 600;
+}
+.hw-spark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.hw-sp-seg {
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.24;
+  transition: opacity 0.25s ease;
+}
+.hw-sp-seg.tone-attack {
+  stroke: var(--atk);
+}
+.hw-sp-seg.tone-defense {
+  stroke: var(--def);
+}
+.hw-sp-seg.past {
+  opacity: 0.95;
+}
+.hw-sp-dot {
+  stroke: var(--bg-elev);
+  stroke-width: 1.4;
 }
 .hw-util {
-  font-size: 0.66rem;
+  font-size: 0.6rem;
   color: var(--util);
-  margin-top: 4px;
+  margin-top: 2px;
+  white-space: nowrap;
 }
 .hw-legend {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  gap: 6px 14px;
   font-size: 0.74rem;
   margin-top: 4px;
 }
-.hero-wheel:hover .hw-cap::after,
-.hero-wheel:focus-visible .hw-cap::after {
-  content: ' — open viewer →';
+.hw-cta {
+  margin-top: 6px;
+}
+.hw-link {
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--util);
+  text-decoration: none;
+}
+.hw-link:hover {
+  text-decoration: underline;
 }
 
 .kpis {

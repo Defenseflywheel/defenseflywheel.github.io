@@ -1,6 +1,6 @@
 // Hero: title, authors, links, disclaimer, live flywheel teaser, KPI cards, TL;DR, abstract.
 import { h } from '../lib/dom';
-import { arc } from '../lib/flywheel';
+import { arc, wedge } from '../lib/flywheel';
 import { countTo } from '../lib/chart';
 import { coevo, crossAttack, crossScenario, mainRow, OURS } from '../data';
 
@@ -37,96 +37,259 @@ function linkBtn(label: string, url: string | null, icon: string, primary = fals
   );
 }
 
-/** Live teaser: a ring of the 10 alternating attacker/defender updates from Fig. 3. */
+/** Data-driven polar ASR co-evolution instrument from Fig. 3 (GPT-4o run). */
 function heroWheel(): HTMLElement {
-  const steps = coevo.rows.filter((r) => r.phase !== 'initial');
-  const initial = coevo.rows.find((r) => r.phase === 'initial')!;
-  const N = steps.length;
-  const S = 340;
+  const all = coevo.rows; // 11 chronological steps: Init (A0,D0) + A1,D1..A5,D5
+  const N = all.length;
+  const S = 420;
   const c = S / 2;
-  const R = 138;
-  const gap = 0.05;
+  const R_hub = 80;
+  const R_bur = 86;
+  const R_base = 94;
+  const R_max = 166;
+  const R_grp = 171;
+  const R_lab = 186;
+  const C_bur = 2 * Math.PI * R_bur;
+
+  const rOf = (asr: number) => R_base + (Math.max(0, Math.min(100, asr)) / 100) * (R_max - R_base);
+  const aStart = -Math.PI / 2 + 0.25;
+  const aSpan = 2 * Math.PI - 0.5;
+  const dA = aSpan / N;
+
+  const pts = all.map((row, k) => {
+    const a0 = aStart + k * dA + 0.04;
+    const a1 = aStart + (k + 1) * dA - 0.04;
+    const am = (a0 + a1) / 2;
+    const r = rOf(row.asr);
+    const x = c + r * Math.cos(am);
+    const y = c + r * Math.sin(am);
+    const lx = c + R_lab * Math.cos(am);
+    const ly = c + R_lab * Math.sin(am);
+    const shortLab = k === 0 ? 'A0' : row.phase === 'attack' ? row.attack_id! : row.defense_id!;
+    return { row, k, a0, a1, am, r, x, y, lx, ly, shortLab };
+  });
+
+  // Polar reference rings (25%, 50%, 75%, 100% ASR)
+  let gridSvg = `<circle cx="${c}" cy="${c}" r="${R_max}" class="hw-grid-outer"/>`;
+  gridSvg += `<circle cx="${c}" cy="${c}" r="${R_base}" class="hw-grid-base"/>`;
+  for (const pct of [25, 50, 75]) {
+    const gr = rOf(pct);
+    gridSvg += `<circle cx="${c}" cy="${c}" r="${gr.toFixed(2)}" class="hw-grid-ring"/>`;
+    gridSvg += `<text class="hw-scale-lab" x="${c}" y="${(c - gr + 3).toFixed(1)}">${pct}${pct === 75 ? '%' : ''}</text>`;
+  }
+
+  // Subtle radial spokes & round-pair brackets (R1..R5)
+  for (const splitK of [1, 3, 5, 7, 9]) {
+    const a = aStart + splitK * dA;
+    gridSvg += `<line class="hw-spoke" x1="${(c + R_base * Math.cos(a)).toFixed(1)}" y1="${(c + R_base * Math.sin(a)).toFixed(1)}" x2="${(c + R_max * Math.cos(a)).toFixed(1)}" y2="${(c + R_max * Math.sin(a)).toFixed(1)}"/>`;
+  }
+  for (let rIdx = 0; rIdx < 5; rIdx++) {
+    const kA = 1 + rIdx * 2;
+    const kD = kA + 1;
+    const ga0 = pts[kA].a0;
+    const ga1 = pts[kD].a1;
+    gridSvg += `<path class="hw-round-arc" d="${arc(c, c, R_grp, ga0, ga1)}"/>`;
+  }
+
+  // Polar soft area under the sawtooth trajectory
+  const outerCurve = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join('');
+  const baseReturn = [...pts]
+    .reverse()
+    .map((p) => `L${(c + R_base * Math.cos(p.am)).toFixed(2)},${(c + R_base * Math.sin(p.am)).toFixed(2)}`)
+    .join('');
+  const areaPath = `${outerCurve}${baseReturn}Z`;
+
+  // Radial ASR wedges & clickable slice targets
+  let slotsSvg = '';
+  for (const p of pts) {
+    const tone = `tone-${p.row.phase}`;
+    const labelHtml =
+      p.k === 0
+        ? 'A<tspan baseline-shift="sub" font-size="70%">0</tspan>'
+        : p.shortLab.replace(/(\d)/, '<tspan baseline-shift="sub" font-size="70%">$1</tspan>');
+    const aria =
+      p.k === 0
+        ? `Initial (A0, D0): ASR ${p.row.asr.toFixed(1)}%, BUR ${p.row.bur.toFixed(1)}%`
+        : `Round ${p.row.round} ${p.row.phase} ${p.shortLab}: ASR ${p.row.asr.toFixed(1)}%, BUR ${p.row.bur.toFixed(1)}%`;
+    slotsSvg += `
+      <g class="hw-slot ${tone}" data-k="${p.k}" tabindex="0" role="button" aria-label="${aria}">
+        <path class="hw-hit" d="${wedge(c, c, R_base, R_lab + 12, p.a0, p.a1)}"/>
+        <path class="hw-wedge ${tone}" d="${wedge(c, c, R_base, p.r, p.a0, p.a1)}"/>
+        <path class="hw-cap-arc ${tone}" d="${arc(c, c, p.r, p.a0, p.a1)}"/>
+        <text class="hw-lab ${tone}" x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}">${labelHtml}</text>
+      </g>`;
+  }
+
+  // Polar sawtooth trajectory segments & vertices
+  let trajSvg = `<path class="hw-area" d="${areaPath}"/>`;
+  for (let k = 1; k < N; k++) {
+    const a = pts[k - 1];
+    const b = pts[k];
+    trajSvg += `<line class="hw-traj-seg tone-${b.row.phase}" data-k="${k}" x1="${a.x.toFixed(2)}" y1="${a.y.toFixed(2)}" x2="${b.x.toFixed(2)}" y2="${b.y.toFixed(2)}"/>`;
+  }
+  for (const p of pts) {
+    trajSvg += `<circle class="hw-vtx tone-${p.row.phase}" data-k="${p.k}" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="3.4"/>`;
+  }
+
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${S} ${S}`);
   svg.setAttribute('class', 'hero-wheel-svg');
-  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Polar ASR co-evolution flywheel showing attack spikes shrinking and defense valleys tightening from 75.0% down to 11.4% across five rounds.');
 
-  let segs = '';
-  steps.forEach((s, i) => {
-    const a0 = -Math.PI / 2 + (i / N) * 2 * Math.PI + gap;
-    const a1 = -Math.PI / 2 + ((i + 1) / N) * 2 * Math.PI - gap;
-    const col = s.phase === 'attack' ? 'var(--atk)' : 'var(--def)';
-    const am = (a0 + a1) / 2;
-    const lx = c + (R + 24) * Math.cos(am);
-    const ly = c + (R + 24) * Math.sin(am);
-    const lab = s.phase === 'attack' ? s.attack_id : s.defense_id;
-    segs += `<path class="hw-seg" data-i="${i}" d="${arc(c, c, R, a0, a1)}" style="stroke:${col}"/>`;
-    segs += `<text class="hw-lab" data-i="${i}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" style="fill:${col}">${lab!.replace(/(\d)/, '<tspan baseline-shift="sub" font-size="70%">$1</tspan>')}</text>`;
-  });
   svg.innerHTML = `
-    <circle cx="${c}" cy="${c}" r="${R}" class="hw-track"/>
-    ${segs}
-    <circle cx="${c}" cy="${c}" r="${R - 26}" class="hw-inner"/>
-    <circle class="hw-runner" r="7" cx="${c}" cy="${c - R}"/>
+    <g class="hw-grid">${gridSvg}</g>
+    <g class="hw-slots">${slotsSvg}</g>
+    <g class="hw-traj">${trajSvg}</g>
+    <circle cx="${c}" cy="${c}" r="${R_bur}" class="hw-bur-track"/>
+    <circle cx="${c}" cy="${c}" r="${R_bur}" class="hw-bur-arc" transform="rotate(-90 ${c} ${c})" stroke-dasharray="${C_bur.toFixed(2)}" stroke-dashoffset="${C_bur.toFixed(2)}"/>
+    <circle cx="${c}" cy="${c}" r="${R_hub}" class="hw-inner"/>
+    <g class="hw-runner-g" style="transform:translate(${pts[0].x.toFixed(2)}px,${pts[0].y.toFixed(2)}px)">
+      <circle class="hw-ping" cx="0" cy="0" r="10"/>
+      <circle class="hw-runner" cx="0" cy="0" r="5.5"/>
+    </g>
   `;
+
+  // Mini 11-point linear ASR sparkline inside center dial
+  const spW = 112;
+  const spH = 24;
+  const spPts = all.map((r, k) => ({
+    x: 6 + (k / (N - 1)) * (spW - 12),
+    y: spH - 3 - (r.asr / 100) * (spH - 6),
+    phase: r.phase,
+  }));
+  let spSegs = '';
+  for (let k = 1; k < N; k++) {
+    const a = spPts[k - 1];
+    const b = spPts[k];
+    spSegs += `<line class="hw-sp-seg tone-${b.phase}" data-k="${k}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/>`;
+  }
+  const sparkEl = h('span', {
+    class: 'hw-spark-wrap',
+    html: `<svg class="hw-spark" viewBox="0 0 ${spW} ${spH}" aria-hidden="true">
+      ${spSegs}
+      <circle class="hw-sp-dot" cx="${spPts[0].x.toFixed(1)}" cy="${spPts[0].y.toFixed(1)}" r="3"/>
+    </svg>`,
+  });
+
   const center = h(
     'div',
     { class: 'hw-center' },
     h('div', { class: 'hw-step mono' }, ''),
     h('div', { class: 'hw-asr' }, h('span', { class: 'hw-num num' }, ''), h('span', { class: 'hw-pct' }, '%')),
-    h('div', { class: 'hw-cap' }, 'ASR (GPT-4o run)'),
+    h('div', { class: 'hw-delta mono' }, ''),
+    sparkEl,
     h('div', { class: 'hw-util mono' }, ''),
   );
-  const wrap = h(
-    'a',
-    {
-      class: 'hero-wheel',
-      href: '#coevolution',
-      'aria-label': 'Animated preview of the five-round GPT-4o co-evolution run. Opens the co-evolution viewer.',
-    },
-    svg as unknown as HTMLElement,
-    center,
-    h('div', { class: 'hw-legend' }, h('span', { class: 'c-atk' }, '● attacker update'), h('span', { class: 'c-def' }, '● defender update')),
+
+  const stage = h('div', { class: 'hw-stage' }, svg as unknown as HTMLElement, center);
+  const legendRow = h(
+    'div',
+    { class: 'hw-legend' },
+    h('span', { class: 'c-atk' }, '● Attack (ASR ↑)'),
+    h('span', { class: 'c-def' }, '● Defense (ASR ↓)'),
+    h('span', { class: 'c-util' }, '○ BUR ring'),
   );
+  const ctaRow = h(
+    'div',
+    { class: 'hw-cta' },
+    h('a', { class: 'hw-link', href: '#coevolution' }, 'Explore full trajectory & patches →'),
+  );
+  const wrap = h('div', { class: 'hero-wheel' }, stage, legendRow, ctaRow);
 
   const stepEl = center.querySelector('.hw-step') as HTMLElement;
   const numEl = center.querySelector('.hw-num') as HTMLElement;
+  const deltaEl = center.querySelector('.hw-delta') as HTMLElement;
   const utilEl = center.querySelector('.hw-util') as HTMLElement;
   const asrBox = center.querySelector('.hw-asr') as HTMLElement;
-  const runner = svg.querySelector('.hw-runner') as SVGCircleElement;
-  let i = -1;
-  let prev = initial.asr;
+  const runnerG = svg.querySelector('.hw-runner-g') as SVGGElement;
+  const runnerDot = svg.querySelector('.hw-runner') as SVGCircleElement;
+  const pingDot = svg.querySelector('.hw-ping') as SVGCircleElement;
+  const burArc = svg.querySelector('.hw-bur-arc') as SVGCircleElement;
+  const spDot = sparkEl.querySelector('.hw-sp-dot') as SVGCircleElement;
+
+  let cur = 0;
+  let prevAsr = all[0].asr;
+
   const show = (k: number) => {
-    const s = k < 0 ? initial : steps[k];
-    svg.querySelectorAll<SVGElement>('.hw-seg, .hw-lab').forEach((p) => {
-      const di = Number(p.dataset.i);
-      p.classList.toggle('on', di === k);
-      p.classList.toggle('past', di < k);
+    cur = k;
+    const p = pts[k];
+    const s = p.row;
+    const color = k === 0 ? 'var(--ink)' : s.phase === 'attack' ? 'var(--atk)' : 'var(--def)';
+
+    svg.querySelectorAll<SVGElement>('.hw-slot').forEach((el) => {
+      const dk = Number(el.dataset.k);
+      el.classList.toggle('on', dk === k);
+      el.classList.toggle('past', dk < k);
     });
-    stepEl.textContent = k < 0 ? 'Initial (A₀, D₀)' : `Round ${s.round} · ${s.phase === 'attack' ? 'attacker' : 'defender'} update`;
-    asrBox.style.color = k < 0 ? 'var(--ink)' : s.phase === 'attack' ? 'var(--atk)' : 'var(--def)';
-    countTo(numEl, s.asr, 1, 650, prev);
-    prev = s.asr;
-    utilEl.textContent = `AUR ${s.aur.toFixed(1)} · BUR ${s.bur.toFixed(1)}`;
-    const am = k < 0 ? -Math.PI / 2 : -Math.PI / 2 + ((k + 0.5) / N) * 2 * Math.PI;
-    runner.setAttribute('cx', String(c + R * Math.cos(am)));
-    runner.setAttribute('cy', String(c + R * Math.sin(am)));
-    runner.style.fill = k < 0 ? 'var(--ink)' : s.phase === 'attack' ? 'var(--atk)' : 'var(--def)';
+    svg.querySelectorAll<SVGElement>('.hw-traj-seg, .hw-vtx').forEach((el) => {
+      const dk = Number(el.dataset.k);
+      el.classList.toggle('on', dk === k);
+      el.classList.toggle('past', dk <= k);
+    });
+    sparkEl.querySelectorAll<SVGElement>('.hw-sp-seg').forEach((el) => {
+      const dk = Number(el.dataset.k);
+      el.classList.toggle('past', dk <= k);
+    });
+
+    stepEl.textContent = k === 0 ? 'INIT · (A₀, D₀)' : `R${s.round} · ${s.phase === 'attack' ? 'ATTACK' : 'DEFENSE'}`;
+    asrBox.style.color = color;
+    countTo(numEl, s.asr, 1, 560, prevAsr);
+    prevAsr = s.asr;
+
+    if (k === 0) {
+      deltaEl.textContent = 'Initial ASR';
+      deltaEl.className = 'hw-delta mono is-init';
+    } else {
+      const diff = s.asr - all[k - 1].asr;
+      deltaEl.textContent = `${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)} pp`;
+      deltaEl.className = `hw-delta mono ${s.phase === 'attack' ? 'is-atk' : 'is-def'}`;
+    }
+
+    utilEl.textContent = `BUR ${s.bur.toFixed(0)}% · AUR ${s.aur.toFixed(0)}%`;
+    burArc.setAttribute('stroke-dashoffset', (C_bur * (1 - s.bur / 100)).toFixed(2));
+    runnerG.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)`;
+    runnerDot.style.fill = color;
+    pingDot.style.stroke = color;
+    spDot.setAttribute('cx', spPts[k].x.toFixed(1));
+    spDot.setAttribute('cy', spPts[k].y.toFixed(1));
+    spDot.style.fill = color;
   };
-  show(-1);
+
   let paused = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  wrap.addEventListener('mouseenter', () => (paused = true));
-  wrap.addEventListener('mouseleave', () => (paused = false));
-  wrap.addEventListener('focus', () => (paused = true));
-  wrap.addEventListener('blur', () => (paused = false));
+
+  svg.querySelectorAll<SVGGElement>('.hw-slot').forEach((slot) => {
+    const dk = Number(slot.dataset.k);
+    const pick = () => {
+      paused = true;
+      show(dk);
+    };
+    slot.addEventListener('pointerenter', pick);
+    slot.addEventListener('click', pick);
+    slot.addEventListener('focus', pick);
+    slot.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pick();
+      }
+    });
+  });
+
+  wrap.addEventListener('pointerenter', () => (paused = true));
+  wrap.addEventListener('pointerleave', () => (paused = false));
+  wrap.addEventListener('focusin', () => (paused = true));
+  wrap.addEventListener('focusout', (e) => {
+    if (!wrap.contains(e.relatedTarget as Node | null)) paused = false;
+  });
+
   if (!reduced) {
+    show(0);
     window.setInterval(() => {
       if (paused || document.hidden) return;
-      i = i + 1 >= N ? -1 : i + 1;
-      show(i);
-    }, 1700);
+      show((cur + 1) % N);
+    }, 1850);
   } else {
     show(N - 1);
   }

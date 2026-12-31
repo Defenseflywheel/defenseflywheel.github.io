@@ -9,6 +9,13 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number): string 
   return `M${x0.toFixed(2)},${y0.toFixed(2)}A${r},${r} 0 ${large} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
 }
 
+/** Polar annular sector (radial wedge) between radii rIn..rOut and angles a0..a1. */
+function wedge(cx: number, cy: number, rIn: number, rOut: number, a0: number, a1: number): string {
+  const pt = (r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${pt(rIn, a0)}L${pt(rOut, a0)}A${rOut.toFixed(2)},${rOut.toFixed(2)} 0 ${large} 1 ${pt(rOut, a1)}L${pt(rIn, a1)}A${rIn.toFixed(2)},${rIn.toFixed(2)} 0 ${large} 0 ${pt(rIn, a0)}Z`;
+}
+
 /** Small logo mark (used in the top bar). */
 export function flywheelLogo(): SVGSVGElement {
   const svg = document.createElementNS(NS, 'svg');
@@ -25,4 +32,4 @@ export function flywheelLogo(): SVGSVGElement {
   return svg;
 }
 
-export { arc };
+export { arc, wedge };
