@@ -39,8 +39,23 @@ export function mountAblations(el: HTMLElement): void {
       'Removing any core component weakens security or generalization.',
     ),
   );
-  const grid = h('div', { class: 'an-ab-grid' });
-  wrap.append(grid);
+  const pillLabels = [
+    ['I', 'Harness'],
+    ['II', 'Coarse-to-fine'],
+    ['III', 'Replay & aug.'],
+    ['IV', 'Patch & DAG'],
+    ['V', 'Co-evolution'],
+  ] as const;
+  const pillsWrap = h('div', { class: 'an-ab-pills', role: 'tablist', 'aria-label': 'Jump to ablation' });
+  const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous ablation card' }, '←') as HTMLButtonElement;
+  const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next ablation card' }, '→') as HTMLButtonElement;
+  const bar = h('div', { class: 'an-ab-bar' }, pillsWrap, h('div', { class: 'an-ab-arrows' }, prevBtn, nextBtn));
+
+  const grid = h('div', { class: 'an-ab-track', tabindex: 0, 'aria-label': 'Ablation study cards, scroll horizontally to browse' });
+  const viewport = h('div', { class: 'an-ab-viewport has-right' }, grid);
+  const hint = h('p', { class: 'an-ab-hint' }, 'Swipe or scroll horizontally · click (I)–(V) or use ← →');
+  const carousel = h('div', { class: 'an-ab-wrap' }, bar, viewport, hint);
+  wrap.append(carousel);
   el.append(wrap);
 
   /* (I) harness vs prompt */
@@ -273,4 +288,95 @@ export function mountAblations(el: HTMLElement): void {
     );
     grid.append(p.root);
   }
+
+  // Horizontal carousel controls & scroll sync
+  const cards = [...grid.children] as HTMLElement[];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeIdx = 0;
+  let progUntil = 0;
+
+  const setActive = (i: number) => {
+    activeIdx = i;
+    pills.forEach((b, k) => {
+      b.classList.toggle('active', k === i);
+      b.setAttribute('aria-selected', String(k === i));
+    });
+  };
+
+  const scrollToCard = (i: number) => {
+    const next = Math.max(0, Math.min(cards.length - 1, i));
+    setActive(next);
+    progUntil = performance.now() + 650;
+    const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+    const targetLeft = Math.min(cards[next].offsetLeft, maxScroll);
+    grid.scrollTo({ left: targetLeft, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  const pills = pillLabels.map(([no, lbl], i) => {
+    const btn = h(
+      'button',
+      {
+        type: 'button',
+        role: 'tab',
+        class: `an-ab-pill${i === 0 ? ' active' : ''}`,
+        'aria-selected': String(i === 0),
+      },
+      h('span', { class: 'mono' }, `(${no})`),
+      ` ${lbl}`,
+    ) as HTMLButtonElement;
+    btn.addEventListener('click', () => scrollToCard(i));
+    pillsWrap.append(btn);
+    return btn;
+  });
+
+  const syncScroll = () => {
+    const sl = grid.scrollLeft;
+    const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+    const atStart = sl <= 4;
+    const atEnd = maxScroll > 0 && sl >= maxScroll - 4;
+    prevBtn.disabled = atStart;
+    nextBtn.disabled = atEnd;
+    viewport.classList.toggle('has-left', !atStart);
+    viewport.classList.toggle('has-right', maxScroll > 4 && !atEnd);
+    if (performance.now() < progUntil) return;
+    if (atEnd) {
+      setActive(cards.length - 1);
+      return;
+    }
+    let best = 0;
+    let bestDist = Infinity;
+    cards.forEach((c, k) => {
+      const dist = Math.abs(c.offsetLeft - sl);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = k;
+      }
+    });
+    setActive(best);
+  };
+
+  let raf = 0;
+  grid.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(syncScroll);
+    },
+    { passive: true },
+  );
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncScroll).observe(grid);
+  }
+  prevBtn.addEventListener('click', () => scrollToCard(activeIdx - 1));
+  nextBtn.addEventListener('click', () => scrollToCard(activeIdx + 1));
+  carousel.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      scrollToCard(activeIdx + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      scrollToCard(activeIdx - 1);
+    }
+  });
+  syncScroll();
 }
