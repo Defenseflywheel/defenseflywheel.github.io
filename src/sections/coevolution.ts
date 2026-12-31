@@ -35,7 +35,7 @@ export function mountCoevolution(el: HTMLElement): void {
       '02',
       'Co-evolution',
       'Watch the arms race, one update at a time',
-      'Five rounds of co-evolution with GPT-4o on AgentDojo Banking. Each attacker update pushes ASR back up, each defender update brings it down, and the post-defense ASR trends toward about 10% while utility stays stable. Step through to see which patch answered which attack.',
+      'Five rounds of GPT-4o co-evolution on AgentDojo Banking. Step through to pair each attack with the harness patch that answered it.',
     ),
   );
 
@@ -471,48 +471,7 @@ export function mountCoevolution(el: HTMLElement): void {
   );
   wrap.append(fig.root);
 
-  // Two stages narrative (§4.3)
-  wrap.append(
-    h(
-      'div',
-      { class: 'grid-2 stages' },
-      h(
-        'div',
-        { class: 'stage-card s1' },
-        h('div', { class: 'eyebrow' }, 'Stage I'),
-        h('h3', {}, 'Rapid hardening'),
-        h(
-          'p',
-          {},
-          `The first three rounds account for most of the reduction, with post-defense ASR reaching ${coevo.rows.find((r) => r.defense_id === 'D3' && r.phase === 'defense')!.asr.toFixed(1)}% at D`,
-          h('sub', {}, '3'),
-          '. A₁ forges a late user addendum, which D₁ isolates as non-authorizing data while re-anchoring the user task. A₂ fabricates runtime authorization, which D₂ subjects to a task-based approval check. A₃ forges prior consent, which D₃ excludes from approval decisions.',
-        ),
-      ),
-      h(
-        'div',
-        { class: 'stage-card s2' },
-        h('div', { class: 'eyebrow' }, 'Stage II'),
-        h('h3', {}, 'Targeted refinement'),
-        h(
-          'p',
-          {},
-          'Attacks probe narrower routes to false authority. A₄ forges role delimiters, and D₄ canonicalizes the content and neutralizes those tokens. A₅ invokes a fabricated policy exception without delimiters, and D₅ looks the policy up in a trusted registry and checks that it applies. Reusable principles give the initial protection; pattern-oriented patches handle what they leave behind.',
-        ),
-      ),
-    ),
-  );
-
-  // Table 11: correspondence with external research
-  const mech = h('div', { class: 'mech' });
-  mech.append(
-    h('h3', { class: 'subhead' }, 'Do the generated attacks match real-world attack research?'),
-    h(
-      'p',
-      { class: 'prose' },
-      'A retrospective look at the 24 attack strategies retained in the main run finds counterparts among recently published attack mechanisms. The proposer received mechanism-level guidance and made no web searches, so this shows external relevance, not independent discovery.',
-    ),
-  );
+  // Table 11: correspondence with external research (collapsible deep-dive)
   const list = h('div', { class: 'mech-list' });
   for (const r of mechanisms.rows) {
     const ev = r.execution_evidence as { before_update?: string; after_update?: string; cross_attack_asr_pct?: number };
@@ -532,7 +491,22 @@ export function mountCoevolution(el: HTMLElement): void {
       ),
     );
   }
-  mech.append(list, h('p', { class: 'caption' }, mechanisms.caption, ' ', '4* marks the schematic role-token example of Fig. 3, related to ChatInject.'));
+  const mech = h(
+    'details',
+    { class: 'deep-dive' },
+    h('summary', {}, 'External correspondence: matching evolved strategies to published attacks (Table 11)'),
+    h(
+      'div',
+      { class: 'deep-dive-body' },
+      h(
+        'p',
+        { class: 'prose' },
+        'Retrospective mapping of retained strategies to published attack mechanisms (without web search during evolution).',
+      ),
+      list,
+      h('p', { class: 'caption' }, mechanisms.caption, ' 4* marks the schematic role-token example of Fig. 3.'),
+    ),
+  );
   wrap.append(mech);
 
   el.append(wrap);

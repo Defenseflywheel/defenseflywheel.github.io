@@ -36,7 +36,7 @@ export function mountAblations(el: HTMLElement): void {
       '05',
       'Ablations',
       'Each design choice earns its place',
-      'Five ablations remove one component of DefenseFlywheel at a time. Teal stars mark the full method; slate marks the ablated variant. Hover or focus a chart for exact values.',
+      'Removing any core component weakens security or generalization.',
     ),
   );
   const grid = h('div', { class: 'an-ab-grid' });
@@ -50,7 +50,7 @@ export function mountAblations(el: HTMLElement): void {
     const p = panel(
       'I',
       'Harness-level evolution',
-      `Evolving the executable harness ends at ${v1(last.harness_asr)}% ASR vs. ${vs(last.prompt_asr)}% for prompt-only evolution, while keeping BUR higher (${v1(last.harness_bur)}% vs. ${v1(last.prompt_bur)}%).`,
+      `Harness evolution beats prompt-only: ${v1(last.harness_asr)}% vs. ${vs(last.prompt_asr)}% ASR, with higher BUR (${v1(last.harness_bur)}% vs. ${v1(last.prompt_bur)}%).`,
     );
     const box = chartBox();
     p.body.append(
@@ -97,7 +97,7 @@ export function mountAblations(el: HTMLElement): void {
     const p = panel(
       'II',
       'Coarse-to-fine evolution',
-      `On the unseen static attacks, principle-first refinement reaches ${vs(c2f.asr)}% ASR vs. ${vs(single.asr)}% for single-stage patching, with similar AUR and BUR.`,
+      `Principles-first cuts unseen-attack ASR nearly in half vs. single-stage (${vs(c2f.asr)}% vs. ${vs(single.asr)}%).`,
     );
     const box = chartBox();
     const style = (v: string) =>
@@ -144,7 +144,7 @@ export function mountAblations(el: HTMLElement): void {
     const p = panel(
       'III',
       'Attack replay & augmentation',
-      `Replay protects against historical attacks, augmentation against shadow (surface-varied) attacks; only both together keep both low (${vs(full.historical_asr)}% / ${vs(full.shadow_asr)}%).`,
+      `Replay guards historical attacks; augmentation guards shadow variants (${vs(full.historical_asr)}% / ${vs(full.shadow_asr)}% together).`,
     );
     const box = chartBox();
     p.body.append(
@@ -190,7 +190,7 @@ export function mountAblations(el: HTMLElement): void {
     const p = panel(
       'IV',
       'Patch-based evolution & DefDAG',
-      `Rewriting the whole defense each round stays near ${vs(last.rewrite_asr)}% ASR; localized patches keep effective safeguards (${vs(last.patch_asr)}% in the plot), and the DAG converges faster, ending at ${vs(last.dag_asr)}%.`,
+      `Patches beat full rewrites (${vs(last.rewrite_asr)}% → ${vs(last.patch_asr)}%); DefDAG converges fastest (${vs(last.dag_asr)}%).`,
     );
     const box = chartBox();
     p.body.append(
@@ -235,7 +235,7 @@ export function mountAblations(el: HTMLElement): void {
     const p = panel(
       'V',
       'Attack–defense co-evolution',
-      `Optimizing against a fixed seed bank wins on those seeds (${v1(fixed.seed_asr)}% vs. ${v1(coev.seed_asr)}%) but leaves far higher ASR on evolved (${v1(fixed.evolved_asr)}% vs. ${v1(coev.evolved_asr)}%) and unseen attacks (${v1(fixed.unseen_asr)}% vs. ${v1(coev.unseen_asr)}%).`,
+      `Fixed-bank tuning overfits seeds; co-evolution generalizes to unseen attacks (${v1(coev.unseen_asr)}% vs. ${v1(fixed.unseen_asr)}%).`,
     );
     const box = chartBox();
     const style = (v: string) =>

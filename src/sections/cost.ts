@@ -1,5 +1,5 @@
 // 07 · Cost — evolution-time cost and deployment-time overhead (App. B, Tables 6–7, Fig. 6).
-import { dataTable, h } from '../lib/dom';
+import { dataTable, h, segmented } from '../lib/dom';
 import { figureCard, sectionHead } from '../lib/section';
 import { deployCost, evoCost, OURS } from '../data';
 import { animateOnView, C, caption, chartBox, legend, statStrip, type LegendItem } from '../charts/analysis/common';
@@ -50,12 +50,46 @@ export function mountCost(el: HTMLElement): void {
       '07',
       'Cost',
       'What the flywheel costs to run, and to deploy',
-      'Evolution-time cost covers the full five-round GPT-4o co-evolution run; deployment-time overhead measures what the evolved harness adds per task once frozen.',
+      'One-time co-evolution cost vs. per-task deployment overhead once frozen.',
     ),
   );
+
+  type Tab = 'evo' | 'deploy';
+  const panels: Record<Tab, { el: HTMLElement; build: () => void; built: boolean }> = {
+    evo: {
+      el: h('div', { class: 'an-panel', id: 'cost-evo', role: 'tabpanel', 'aria-label': 'Evolution cost' }),
+      build: () => buildEvolution(panels.evo.el),
+      built: false,
+    },
+    deploy: {
+      el: h('div', { class: 'an-panel', id: 'cost-deploy', role: 'tabpanel', 'aria-label': 'Deployment overhead' }),
+      build: () => buildDeployment(panels.deploy.el),
+      built: false,
+    },
+  };
+  const show = (t: Tab) => {
+    (Object.keys(panels) as Tab[]).forEach((k) => {
+      const p = panels[k];
+      p.el.hidden = k !== t;
+      if (k === t && !p.built) {
+        p.built = true;
+        p.build();
+      }
+    });
+  };
+  const tabs = segmented<Tab>(
+    'Cost view',
+    [
+      { value: 'evo', label: `Evolution cost (${usd(T6.summary_stats.grand_total_usd)})`, title: 'Table 6, Fig. 6a' },
+      { value: 'deploy', label: 'Deployment overhead', title: 'Table 7, Fig. 6b' },
+    ],
+    'evo',
+    (t) => show(t),
+  );
+  tabs.classList.add('an-tabs');
+  wrap.append(h('div', { class: 'an-tabbar' }, tabs), panels.evo.el, panels.deploy.el);
   el.append(wrap);
-  buildEvolution(wrap);
-  buildDeployment(wrap);
+  show('evo');
 }
 
 function buildEvolution(wrap: HTMLElement) {
@@ -65,14 +99,9 @@ function buildEvolution(wrap: HTMLElement) {
   const last = rounds[rounds.length - 1];
   wrap.append(
     statStrip([
-      { value: usd(S.grand_total_usd), label: 'Total cost of the complete 5-round run', tone: 'gold' },
-      { value: `${S.attack_share_pct.toFixed(1)}%`, label: 'Share spent on attack proposal + evaluation', tone: 'atk' },
-      {
-        value: usd(S.defense_proposal_avg_usd_per_accepted_update),
-        label: 'Defense proposal cost per accepted update',
-        tone: 'def',
-      },
-      { value: `${S.final_two_rounds_share_pct.toFixed(1)}%`, label: 'Share of total cost in the final two rounds', tone: 'base' },
+      { value: usd(S.grand_total_usd), label: 'Total cost (5 rounds, GPT-4o)', tone: 'gold' },
+      { value: `${S.attack_share_pct.toFixed(1)}%`, label: 'Spent on attack proposal + eval', tone: 'atk' },
+      { value: usd(S.defense_proposal_avg_usd_per_accepted_update), label: 'Defense proposal / accepted update', tone: 'def' },
     ]),
   );
   // component keys in per_round_usd ↔ Table 6 component names
@@ -130,26 +159,18 @@ function buildDeployment(wrap: HTMLElement) {
   const rows = T7.rows;
   const a = rows[0];
   const b = rows[rows.length - 1];
-  const sysDelta = b.system_messages_k - a.system_messages_k;
-  const inDelta = b.input_k_tokens - a.input_k_tokens;
   const outRange = [Math.min(...rows.map((r) => r.output_tokens)), Math.max(...rows.map((r) => r.output_tokens))];
   const turnRange = [Math.min(...rows.map((r) => r.model_turns)), Math.max(...rows.map((r) => r.model_turns))];
   wrap.append(
-    h('h3', { class: 'an-subhead' }, 'Deployment-time overhead'),
     h(
       'p',
       { class: 'an-sublede' },
-      `Frozen snapshots ${a.snapshot} → ${b.snapshot} on the same matched benign tasks. The harness grows the system prompt, and most of the added input comes from re-processing system messages on each model turn; output length (${outRange[0]}–${outRange[1]} tokens) and model turns (${turnRange[0].toFixed(2)}–${turnRange[1].toFixed(2)}) stay stable.`,
+      `Frozen snapshots ${a.snapshot} → ${b.snapshot}: added input comes mostly from the larger system prompt, while output length (${outRange[0]}–${outRange[1]} tok) and turns (${turnRange[0].toFixed(2)}–${turnRange[1].toFixed(2)}) stay flat.`,
     ),
     statStrip([
       { value: `${a.system_prompt_tokens.toLocaleString('en-US')} → ${b.system_prompt_tokens.toLocaleString('en-US')}`, label: 'System-prompt tokens', tone: 'def' },
-      { value: `${a.input_k_tokens.toFixed(2)}k → ${b.input_k_tokens.toFixed(2)}k`, label: 'Mean input tokens per task', tone: 'util' },
-      {
-        value: `${Math.round((sysDelta / inDelta) * 100)}%`,
-        label: 'Of the input increase from system messages',
-        tone: 'base',
-      },
-      { value: `${usd(a.ref_cost_usd_per_1k_tasks)} → ${usd(b.ref_cost_usd_per_1k_tasks)}`, label: 'Reference cost per 1,000 tasks', tone: 'gold' },
+      { value: `${a.input_k_tokens.toFixed(2)}k → ${b.input_k_tokens.toFixed(2)}k`, label: 'Mean input tokens / task', tone: 'util' },
+      { value: `${usd(a.ref_cost_usd_per_1k_tasks)} → ${usd(b.ref_cost_usd_per_1k_tasks)}`, label: 'Reference cost / 1,000 tasks', tone: 'gold' },
     ]),
   );
   const parts: StackPart[] = [

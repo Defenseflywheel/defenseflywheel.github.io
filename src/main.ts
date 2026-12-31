@@ -33,7 +33,7 @@ const mounts: [string, (el: HTMLElement) => void][] = [
   ['case-studies', mountCaseStudies],
   ['cost', mountCost],
   ['related', mountRelated],
-  ['responsible', (el) => mountClosing(el, byId('cite'), byId('footer'))],
+  ['cite', (el) => mountClosing(el, byId('footer'))],
 ];
 
 for (const [id, mount] of mounts) {

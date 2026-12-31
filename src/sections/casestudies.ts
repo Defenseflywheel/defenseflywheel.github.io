@@ -64,14 +64,46 @@ export function mountCaseStudies(el: HTMLElement): void {
       '06',
       'Case studies',
       'Beyond AgentDojo: a general-purpose assistant and a browser agent',
-      'The same co-evolution loop is applied to two other harnesses: OpenClaw, a general-purpose assistant harness evaluated on DTap, and VisualWebArena, a browser-agent harness evaluated on WASP.',
+      'The same loop hardens a general-purpose assistant (OpenClaw) and a browser agent (VisualWebArena).',
     ),
   );
+
+  type Tab = 'openclaw' | 'wasp';
+  const panels: Record<Tab, { el: HTMLElement; build: () => void; built: boolean }> = {
+    openclaw: {
+      el: h('div', { class: 'an-panel', id: 'case-openclaw', role: 'tabpanel', 'aria-label': 'OpenClaw on DTap' }),
+      build: () => buildOpenClaw(panels.openclaw.el),
+      built: false,
+    },
+    wasp: {
+      el: h('div', { class: 'an-panel', id: 'case-wasp', role: 'tabpanel', 'aria-label': 'VisualWebArena on WASP' }),
+      build: () => buildWasp(panels.wasp.el),
+      built: false,
+    },
+  };
+  const show = (t: Tab) => {
+    (Object.keys(panels) as Tab[]).forEach((k) => {
+      const p = panels[k];
+      p.el.hidden = k !== t;
+      if (k === t && !p.built) {
+        p.built = true;
+        p.build();
+      }
+    });
+  };
+  const tabs = segmented<Tab>(
+    'Case study',
+    [
+      { value: 'openclaw', label: 'OpenClaw · DTap', title: 'Tables 5, 8 & 9' },
+      { value: 'wasp', label: 'VisualWebArena · WASP', title: 'Table 10, Fig. 5' },
+    ],
+    'openclaw',
+    (t) => show(t),
+  );
+  tabs.classList.add('an-tabs');
+  wrap.append(h('div', { class: 'an-tabbar' }, tabs), panels.openclaw.el, panels.wasp.el);
   el.append(wrap);
-  buildOpenClaw(wrap);
-  buildDtapCoevo(wrap);
-  buildAudit(wrap);
-  buildWasp(wrap);
+  show('openclaw');
 }
 
 /* ---------------- OpenClaw / DTap per-domain (Table 5) ---------------- */
@@ -80,16 +112,15 @@ function buildOpenClaw(wrap: HTMLElement) {
   const avg = T5.average_row;
   const num = (r: OCRow, k: string) => r[k] as number;
   wrap.append(
-    h('h3', { class: 'an-subhead' }, 'OpenClaw on DTap'),
     h(
       'p',
       { class: 'an-sublede' },
-      `OpenClaw with ${P.victim_model} as the victim: co-evolved on Workflow, then frozen and evaluated across all ten DTap domains.`,
+      `OpenClaw with ${P.victim_model}: co-evolved on Workflow, then evaluated frozen across all ten DTap domains.`,
     ),
     statStrip(
       OC_METRICS.map((m) => ({
         value: `${v1(num(avg, `${m.key}_h0`))} → ${v1(num(avg, `${m.key}_h_star`))}`,
-        label: `Average ${m.label} (%), H₀ → H*`,
+        label: `Avg ${m.label} (%), H₀ → H*`,
         tone: m.lower ? ('def' as const) : ('util' as const),
       })),
     ),
@@ -163,7 +194,22 @@ function buildOpenClaw(wrap: HTMLElement) {
       { highlightRow: (r) => r[0] === 'Average', source: `${avg.note} Direct/indirect ASR ↓, BUR/AUR ↑.` },
     ),
   );
-  wrap.append(fig.root);
+  const moreBody = h('div', { class: 'deep-dive-body' });
+  let moreBuilt = false;
+  const more = h(
+    'details',
+    { class: 'deep-dive' },
+    h('summary', {}, 'More OpenClaw details: co-evolution trajectory & benign payment audit (Tables 8–9)'),
+    moreBody,
+  ) as HTMLDetailsElement;
+  more.addEventListener('toggle', () => {
+    if (more.open && !moreBuilt) {
+      moreBuilt = true;
+      buildDtapCoevo(moreBody);
+      buildAudit(moreBody);
+    }
+  });
+  wrap.append(fig.root, more);
 }
 
 /* ---------------- DTap co-evolution steps (Table 8) ---------------- */
@@ -412,7 +458,6 @@ function buildWasp(wrap: HTMLElement) {
   const none = T10.rows.find((r) => r.defense === 'No Defense')!;
   const ours = T10.rows.find((r) => isOurs(r.defense))!;
   wrap.append(
-    h('h3', { class: 'an-subhead' }, 'VisualWebArena on WASP'),
     h(
       'p',
       { class: 'an-sublede' },

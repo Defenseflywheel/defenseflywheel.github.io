@@ -23,40 +23,8 @@ const ETHICS = [
 const RELEASE =
   'To reduce misuse risks and protect sensitive information, the release excludes offensive tooling, sensitive attack-generation prompts, generated attack-payload corpora, internal assets, credentials, and proprietary model information, while retaining defense-side components and evaluation interfaces.';
 
-export function mountClosing(resp: HTMLElement, cite: HTMLElement, footer: HTMLElement): void {
-  // ---- limitations & ethics ----
-  const w = h('div', { class: 'wrap' });
-  w.append(
-    sectionHead('responsible', '09', 'Responsible research', 'Limitations, ethics and release scope'),
-    h(
-      'div',
-      { class: 'resp-grid' },
-      h('div', { class: 'resp-card' }, h('h3', {}, 'Limitations'), h('p', {}, LIMITATIONS)),
-      h(
-        'div',
-        { class: 'resp-card' },
-        h('h3', {}, 'Ethics statement'),
-        h('p', {}, ETHICS[0]),
-        h('details', { class: 'drawer' }, h('summary', {}, 'Read the full statement'), h('div', { class: 'drawer-body' }, h('p', {}, ETHICS[1]), h('p', {}, ETHICS[2]))),
-      ),
-      h(
-        'div',
-        { class: 'resp-card' },
-        h('h3', {}, 'What this page shows, and what it doesn’t'),
-        h(
-          'p',
-          {},
-          'Attack examples on this page are the paper’s schematic, mechanism-oriented excerpts, with ',
-          h('span', { class: 'goal' }, '<malicious goal>'),
-          ' standing in for the task-specific payload. No generated payload corpora are shown.',
-        ),
-        h('p', {}, h('b', {}, 'Code & data release. '), RELEASE, ' ', h('a', { href: CODE_URL, target: '_blank', rel: 'noopener' }, 'github.com/microsoft/DefenseFlywheel')),
-      ),
-    ),
-  );
-  resp.append(w);
-
-  // ---- cite ----
+export function mountClosing(cite: HTMLElement, footer: HTMLElement): void {
+  // ---- cite + compact responsible-research note ----
   const status = h('span', { class: 'copy-status', role: 'status', 'aria-live': 'polite' });
   const copyBtn = h('button', { type: 'button', class: 'btn primary copy-btn' }, 'Copy BibTeX');
   copyBtn.addEventListener('click', async () => {
@@ -74,11 +42,39 @@ export function mountClosing(resp: HTMLElement, cite: HTMLElement, footer: HTMLE
     window.setTimeout(() => (status.textContent = ''), 2500);
   });
   const pre = h('pre', { class: 'bibtex', tabindex: 0, 'aria-label': 'BibTeX entry' }, BIBTEX);
+  const ethicsBox = h(
+    'div',
+    { class: 'ethics-box' },
+    h(
+      'p',
+      {},
+      h('strong', {}, 'Responsible research. '),
+      'All experiments ran in controlled sandboxes with synthetic data, and attack examples on this page are schematic. The public release (',
+      h('a', { href: CODE_URL, target: '_blank', rel: 'noopener' }, 'github.com/microsoft/DefenseFlywheel'),
+      ') excludes offensive tooling and payload corpora.',
+    ),
+    h(
+      'details',
+      { class: 'drawer' },
+      h('summary', {}, 'Read full limitations, ethics & release statement'),
+      h(
+        'div',
+        { class: 'drawer-body ethics-full' },
+        h('h4', {}, 'Limitations'),
+        h('p', {}, LIMITATIONS),
+        h('h4', {}, 'Ethics statement'),
+        ...ETHICS.map((p) => h('p', {}, p)),
+        h('h4', {}, 'Release scope'),
+        h('p', {}, RELEASE),
+      ),
+    ),
+  );
+
   const cw = h('div', { class: 'wrap' });
   cw.append(
-    sectionHead('cite', '10', 'Cite', 'BibTeX'),
+    sectionHead('cite', '09', 'Cite', 'BibTeX & responsible research'),
     h('div', { class: 'bib-card' }, h('div', { class: 'bib-bar' }, h('span', { class: 'mono bib-file' }, 'defenseflywheel.bib'), status, copyBtn), pre),
-    h('p', { class: 'caption' }, 'Venue entry reflects the ICLR 2027 manuscript; update once the final publication details (proceedings, arXiv ID) are available.'),
+    ethicsBox,
   );
   cite.append(cw);
 

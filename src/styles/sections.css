@@ -423,7 +423,7 @@
 }
 .method-rail {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 .mseg {
@@ -1668,34 +1668,38 @@ pre.patch .pl + .pl {
 .pos-empty {
   color: var(--ink-3) !important;
 }
-.pos-attacks {
-  margin-top: 36px;
-  max-width: 78ch;
+/* ---------- cite + compact ethics ---------- */
+.ethics-box {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
 }
-.pos-attacks h3 {
-  font-size: 1.1rem;
-}
-.pos-attacks p {
+.ethics-box > p {
+  margin: 0;
+  font-size: 0.88rem;
   color: var(--ink-2);
-  font-size: 0.95rem;
+  line-height: 1.55;
 }
-
-/* ---------- responsible + cite ---------- */
-.resp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 18px;
+.ethics-box > p strong {
+  color: var(--ink);
 }
-.resp-card {
-  border-top: 2px solid var(--ink);
-  padding-top: 14px;
+.ethics-full h4 {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 650;
+  margin: 12px 0 4px;
+  color: var(--ink);
 }
-.resp-card h3 {
-  font-size: 1.05rem;
+.ethics-full h4:first-child {
+  margin-top: 2px;
 }
-.resp-card p {
-  font-size: 0.9rem;
+.ethics-full p {
+  font-size: 0.84rem;
   color: var(--ink-2);
+  margin: 0 0 8px;
+  line-height: 1.55;
 }
 .bib-card {
   background: var(--bg-elev);

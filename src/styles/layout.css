@@ -116,7 +116,7 @@ main {
   display: block;
 }
 .section {
-  padding: clamp(56px, 9vw, 112px) var(--gutter);
+  padding: clamp(40px, 6vw, 72px) var(--gutter);
   border-top: 1px solid var(--line);
 }
 .section.alt {
@@ -158,7 +158,7 @@ main {
   font-weight: 600;
 }
 .section-head {
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 .section-head h2 {
   max-width: 28ch;
@@ -484,6 +484,52 @@ button.legend-item[aria-pressed='false'] {
   font-size: 0.75rem;
   color: var(--ink-3);
   margin-top: 6px;
+}
+.deep-dive {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+.deep-dive > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 13px 18px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background 0.15s;
+}
+.deep-dive > summary::-webkit-details-marker {
+  display: none;
+}
+.deep-dive > summary:hover {
+  background: var(--bg-inset);
+}
+.deep-dive > summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid var(--ink-3);
+  border-bottom: 1.8px solid var(--ink-3);
+  transform: rotate(-45deg);
+  transition: transform 0.18s;
+}
+.deep-dive[open] > summary::after {
+  transform: rotate(45deg);
+}
+.deep-dive-body {
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--line);
+}
+.deep-dive-body > .figure:last-child {
+  margin-bottom: 0;
 }
 .table-scroll {
   overflow-x: auto;

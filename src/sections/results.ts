@@ -126,7 +126,6 @@ export function mountResults(el: HTMLElement): void {
   const models = main.evaluation_protocol.models;
   const nd = mainRow('No Defense');
   const df = mainRow(OURS);
-  const rel = (((nd.overall_asr - df.overall_asr) / nd.overall_asr) * 100).toFixed(1);
 
   const wrap = h('div', { class: 'wrap-wide' });
   wrap.append(
@@ -136,11 +135,6 @@ export function mountResults(el: HTMLElement): void {
       'Main results',
       'Lower attack success without trading away utility',
       'AgentDojo Banking across five victim LLMs and eight baselines, evaluated on both native and evolved attacks.',
-    ),
-    h(
-      'p',
-      { class: 'claim' },
-      `DefenseFlywheel cuts mean ASR from ${nd.overall_asr.toFixed(1)}% to ${df.overall_asr.toFixed(1)}% (a ${rel}% relative reduction), keeps mean BUR nearly unchanged (${nd.overall_bur.toFixed(1)}% → ${df.overall_bur.toFixed(1)}%), raises mean AUR (${nd.overall_aur.toFixed(1)}% → ${df.overall_aur.toFixed(1)}%), and sits on the empirical ASR–BUR Pareto frontier.`,
     ),
   );
 
@@ -187,7 +181,7 @@ export function mountResults(el: HTMLElement): void {
 
   const fig = figureCard({
     title: 'Security–utility trade-off',
-    sub: 'Hover a defense for exact values; the amber staircase is the empirical Pareto frontier (lower ASR, higher utility).',
+    sub: 'Hover any defense for details; amber staircase marks the Pareto frontier.',
     controls: [
       h('div', { class: 'ctl' }, h('span', { class: 'control-label' }, 'Model'), modelSeg),
       h('div', { class: 'ctl' }, h('span', { class: 'control-label' }, 'Utility'), utilSeg),
@@ -465,10 +459,16 @@ export function mountResults(el: HTMLElement): void {
 
   const tableFig = figureCard({
     title: 'Per-model breakdown (Table 1)',
-    sub: 'Cells are shaded by value (crimson = ASR, cobalt = utility). Hover a row to find it in the chart, click a model to plot it, click a metric to sort.',
+    sub: 'Hover a row to highlight it in the chart above, click a model header to plot it, or click a metric to sort.',
   });
   tableFig.body.append(tableWrap);
-  tableFig.root.append(h('figcaption', {}, h('b', {}, 'Table 1. '), main.caption, ' Overall is the paper’s reported mean across the five LLMs.'));
+  tableFig.root.append(h('figcaption', {}, h('b', {}, 'Table 1. '), main.caption));
+  const tableDeepDive = h(
+    'details',
+    { class: 'deep-dive' },
+    h('summary', {}, 'Full per-model breakdown (Table 1 · 5 LLMs × 10 defenses)'),
+    h('div', { class: 'deep-dive-body' }, tableFig.root),
+  );
 
   function update() {
     chart.redraw();
@@ -477,7 +477,7 @@ export function mountResults(el: HTMLElement): void {
   }
 
   fig.root.append(
-    h('figcaption', {}, h('b', {}, 'Figure 1 (interactive). '), main.figure_caption.replace('The solid orange line', 'The amber staircase'), ' Switch models and the utility axis to explore Table 1.'),
+    h('figcaption', {}, h('b', {}, 'Figure 1 (interactive). '), 'Switch models and utility axis to explore Table 1 across all five LLMs.'),
     dataTable(
       'View exact numbers',
       ['Defense', 'Family', 'ASR', 'AUR', 'BUR'],
@@ -485,17 +485,15 @@ export function mountResults(el: HTMLElement): void {
       { caption: 'Overall (mean of 5 LLMs), Table 1', highlightRow: (r) => r[0] === OURS },
     ),
   );
-  wrap.append(fig.root, tableFig.root);
+  wrap.append(fig.root, tableDeepDive);
   update();
 
   // ---------- takeaways ----------
   const melon = mainRow('MELON');
   const shield = mainRow('Task Shield');
   const pig = mainRow('PIGuard');
-  const prog = mainRow('PROGENT');
   const del = mainRow('Delimiting');
   const rep = mainRow('Repeat Prompt');
-  const pid = mainRow('PI Detector');
   wrap.append(
     h(
       'div',
@@ -503,20 +501,20 @@ export function mountResults(el: HTMLElement): void {
       h(
         'div',
         { class: 'take' },
-        h('h3', {}, 'Low ASR ≠ useful execution'),
-        h('p', {}, `MELON and Task Shield reach mean ASRs below 1%, but their BURs fall to ${melon.overall_bur.toFixed(1)}% and ${shield.overall_bur.toFixed(1)}%: behavioral validation can reject legitimate steps judged suspicious or unrelated to the task.`),
+        h('h3', {}, 'Low ASR ≠ usable'),
+        h('p', {}, `MELON & Task Shield reach <1% ASR but drop BUR to ${melon.overall_bur.toFixed(1)}% and ${shield.overall_bur.toFixed(1)}%.`),
       ),
       h(
         'div',
         { class: 'take' },
-        h('h3', {}, 'Detection is not recovery'),
-        h('p', {}, `PI Detector leaves AUR at ${pid.overall_aur.toFixed(1)}% and BUR at ${pid.overall_bur.toFixed(1)}%. PIGuard keeps benign utility high (BUR ${pig.overall_bur.toFixed(1)}%), yet its AUR remains ${pig.overall_aur.toFixed(1)}%. Detecting an injection doesn’t let the agent finish the legitimate task.`),
+        h('h3', {}, 'Detection ≠ recovery'),
+        h('p', {}, `PIGuard keeps BUR high (${pig.overall_bur.toFixed(1)}%) yet AUR stays ${pig.overall_aur.toFixed(1)}%: flagging an attack doesn’t complete the task.`),
       ),
       h(
         'div',
         { class: 'take' },
-        h('h3', {}, 'Instructions alone are not enforcement'),
-        h('p', {}, `Delimiting and Repeat Prompt preserve utility, but their protection depends on the model following the added guidance: mean ASR stays at ${del.overall_asr.toFixed(1)}% and ${rep.overall_asr.toFixed(1)}%. PROGENT’s finer tool restrictions still leave ${prog.overall_asr.toFixed(1)}%.`),
+        h('h3', {}, 'Prompts ≠ enforcement'),
+        h('p', {}, `Delimiting and Repeat Prompt preserve utility but leave ASR at ${del.overall_asr.toFixed(1)}% and ${rep.overall_asr.toFixed(1)}%.`),
       ),
     ),
   );

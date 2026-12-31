@@ -7,7 +7,6 @@ import { crossAttack, crossModel, crossScenario, graySwan, isOurs, OURS } from '
 import { animateOnView, C, caption, chartBox, legend, signed, statStrip, v1 } from '../charts/analysis/common';
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
 import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
-import { groupedBars } from '../charts/analysis/bars';
 import { heatmap } from '../charts/analysis/heatmap';
 
 type M2 = { asr: number; aur: number };
@@ -70,7 +69,7 @@ export function mountGeneralization(el: HTMLElement): void {
       '04',
       'Transfer',
       'The frozen harness transfers to settings it never saw',
-      'After co-evolution, the harness is frozen and reused without further optimization: against unseen attacks (including an adaptive red-teamer), on other AgentDojo suites, with other victim LLMs, and on a different benchmark.',
+      'Frozen harnesses transfer zero-shot to unseen attacks, task suites, victim LLMs, and external benchmarks.',
     ),
   );
 
@@ -137,10 +136,10 @@ export function mountGeneralization(el: HTMLElement): void {
     const av = adaptive[0];
     host.append(
       statStrip([
-        { value: `${v1(sm(none).asr)} → ${v1(sm(ours).asr)}`, label: `Mean ASR over ${statics.length} static unseen attacks (%)`, tone: 'def' },
-        { value: v1(sm(ours).aur), label: `Mean AUR with ${OURS} (%) · No Defense ${v1(sm(none).aur)}`, tone: 'util' },
-        { value: `${v1(cell(none, av.key).asr)} → ${v1(cell(ours, av.key).asr)}`, label: `ASR against the adaptive ${av.name} (%)`, tone: 'atk' },
-        { value: v1(cell(ours, av.key).aur), label: `AUR under ${av.name} (%) · No Defense ${v1(cell(none, av.key).aur)}`, tone: 'util' },
+        { value: `${v1(sm(none).asr)} → ${v1(sm(ours).asr)}`, label: `Mean ASR, ${statics.length} static attacks (%)`, tone: 'def' },
+        { value: v1(sm(ours).aur), label: `Mean AUR (%) · base ${v1(sm(none).aur)}`, tone: 'util' },
+        { value: `${v1(cell(none, av.key).asr)} → ${v1(cell(ours, av.key).asr)}`, label: `Adaptive ${av.name} ASR (%)`, tone: 'atk' },
+        { value: v1(cell(ours, av.key).aur), label: `Adaptive AUR (%) · base ${v1(cell(none, av.key).aur)}`, tone: 'util' },
       ]),
     );
 
@@ -172,7 +171,7 @@ export function mountGeneralization(el: HTMLElement): void {
     const box = chartBox();
     const fig = figureCard({
       title: 'Unseen attacks: No Defense → DefenseFlywheel',
-      sub: 'Change per attack on AgentDojo Banking. Pick a baseline to overlay it (◆).',
+      sub: 'AgentDojo Banking; pick a baseline to overlay (◆).',
       controls: [
         segmented<'asr' | 'aur'>(
           'Metric',
@@ -212,9 +211,7 @@ export function mountGeneralization(el: HTMLElement): void {
     }));
     animateOnView(box, chart);
     fig.body.append(
-      caption(
-        `${T2.caption} The adaptive attacker searches against each defense before its strongest attack is frozen for evaluation, so it is reported separately from the static mean.`,
-      ),
+      caption('Four static unseen attacks plus adaptive AGENTVIGIL evaluated separately (Table 2).'),
       dataTable(
         'View exact numbers (Table 2)',
         ['Defense', ...T2.attacks.flatMap((a) => [`${a.name} ASR`, `${a.name} AUR`]), 'Static mean ASR', 'Static mean AUR'],
@@ -273,8 +270,8 @@ export function mountGeneralization(el: HTMLElement): void {
     setNote();
     const box = chartBox();
     const fig = figureCard({
-      title: `Unseen suites: harness evolved on Banking, frozen, evaluated on other suites (${T3.victim_model})`,
-      sub: 'Each marker is a defense; upper left is better.',
+      title: `Banking-evolved harness on unseen suites (${T3.victim_model})`,
+      sub: 'Upper left is better.',
       controls: [
         segmented<string>(
           'Suite',
@@ -311,7 +308,7 @@ export function mountGeneralization(el: HTMLElement): void {
     }));
     animateOnView(box, chart);
     fig.body.append(
-      caption(T3.figure_caption.replace('the red star highlights DefenseFlywheel', 'the teal star highlights DefenseFlywheel')),
+      caption('Zero-shot transfer from Banking to Slack, Travel, and Workspace (Tables 3 & 12, Fig. 10).'),
       dataTable(
         'View exact numbers (Table 12)',
         ['Defense', ...suites.flatMap((s) => [`${s.label} ASR`, `${s.label} AUR`, `${s.label} BUR`])],
@@ -332,46 +329,15 @@ export function mountGeneralization(el: HTMLElement): void {
     const [bMin, bMax] = d3.extent(crossVals('bur')) as [number, number];
     host.append(
       statStrip([
-        { value: `${v1(aMin)}–${v1(aMax)}`, label: 'Cross-model ASR range over the six source harnesses (%)', tone: 'def' },
-        { value: `${v1(bMin)}–${v1(bMax)}`, label: 'Cross-model BUR range over the six source harnesses (%)', tone: 'util' },
-        { value: String(rows.length * (T4.target_models.length - 1)), label: 'Cross-model transfer pairs, no adaptation', tone: 'base' },
+        { value: `${v1(aMin)}–${v1(aMax)}`, label: 'Cross-model ASR range (%)', tone: 'def' },
+        { value: `${v1(bMin)}–${v1(bMax)}`, label: 'Cross-model BUR range (%)', tone: 'util' },
+        { value: String(rows.length * (T4.target_models.length - 1)), label: 'Cross-model transfer pairs (zero-shot)', tone: 'base' },
       ]),
     );
 
-    const metricSegs: (HTMLElement & { set: (v: Metric) => void })[] = [];
-    const mkSeg = () => {
-      const s = segmented<Metric>(
-        'Metric',
-        [
-          { value: 'asr', label: 'ASR ↓' },
-          { value: 'aur', label: 'AUR ↑' },
-          { value: 'bur', label: 'BUR ↑' },
-        ],
-        metric,
-        (v) => setMetric(v),
-      );
-      metricSegs.push(s);
-      return s;
-    };
-    const setMetric = (v: Metric) => {
-      metric = v;
-      metricSegs.forEach((s) => s.set(v));
-      refreshLegends();
-      bars.update();
-      hm.update();
-    };
-
-    // summary bars
-    const legSlot1 = h('div');
-    const legSlot2 = h('div');
-    const refreshLegends = () => {
-      legSlot1.replaceChildren(
-        legend([
-          { label: 'In-domain (source = target)', color: metricColor(metric), bar: true, opacity: 0.35 },
-          { label: 'Cross-model (mean of 5 other targets)', color: metricColor(metric), bar: true },
-        ]),
-      );
-      legSlot2.replaceChildren(
+    const legSlot = h('div');
+    const refreshLegend = () => {
+      legSlot.replaceChildren(
         h(
           'div',
           { class: 'legend an-legend' },
@@ -381,39 +347,21 @@ export function mountGeneralization(el: HTMLElement): void {
         ),
       );
     };
-    refreshLegends();
+    refreshLegend();
 
-    const box1 = chartBox();
-    const fig1 = figureCard({
-      title: 'In-domain vs. cross-model performance per source harness',
-      sub: 'Cross-model = mean over the five other target LLMs (Table 4).',
-      controls: [mkSeg()],
-    });
-    fig1.body.append(legSlot1, box1);
-    const asrMax = d3.max(rows, (r) => Math.max(r.in_domain_asr, r.cross_model_asr)) ?? 20;
-    const bars = groupedBars(box1, () => ({
-      label: `Grouped bars of in-domain and cross-model ${metricName[metric]} per source model`,
-      groups: rows.map((r) => r.table_label),
-      series: [
-        { key: 'in', label: 'In-domain', color: metricColor(metric), opacity: 0.35 },
-        { key: 'cross', label: 'Cross-model', color: metricColor(metric) },
+    const metricSeg = segmented<Metric>(
+      'Metric',
+      [
+        { value: 'asr', label: 'ASR ↓' },
+        { value: 'aur', label: 'AUR ↑' },
+        { value: 'bur', label: 'BUR ↑' },
       ],
-      value: (gi, si) => (si === 0 ? rows[gi][`in_domain_${metric}`] : rows[gi][`cross_model_${metric}`]),
-      yLabel: `${metricName[metric]} (%) ${metric === 'asr' ? '↓' : '↑'}`,
-      yColor: metricColor(metric),
-      yMax: metric === 'asr' ? Math.ceil((asrMax * 1.2) / 5) * 5 : 100,
-      height: 250,
-      groupNote: (gi) => `Harness evolved on ${rows[gi].source_model}`,
-    }));
-    animateOnView(box1, bars);
-    fig1.body.append(
-      caption(`${T4.caption} In-domain ASR/AUR values are re-evaluated under the shared bank, so they need not match Table 1.`),
-      dataTable(
-        'View exact numbers (Table 4)',
-        ['Source model', 'In-domain ASR', 'In-domain AUR', 'In-domain BUR', 'Cross-model ASR', 'Cross-model AUR', 'Cross-model BUR'],
-        rows.map((r) => [r.source_model, v1(r.in_domain_asr), v1(r.in_domain_aur), v1(r.in_domain_bur), v1(r.cross_model_asr), v1(r.cross_model_aur), v1(r.cross_model_bur)]),
-        { source: 'Table 4 (tab:cross-model). ASR ↓, AUR/BUR ↑, in %.' },
-      ),
+      metric,
+      (v) => {
+        metric = v;
+        refreshLegend();
+        hm.update();
+      },
     );
 
     // heatmap
@@ -425,11 +373,11 @@ export function mountGeneralization(el: HTMLElement): void {
     const isDiag = (ri: number, ci: number) => !isRef(ri) && inner(M.row_labels[ri]) === M.col_labels[ci];
     const box2 = chartBox();
     const fig2 = figureCard({
-      title: `Full ${rows.length} × ${T4.target_models.length} transfer matrix`,
-      sub: 'Rows: harness evolved on a source LLM (top row: undefended). Columns: target LLM. Hover, or focus and use the arrow keys.',
-      controls: [mkSeg()],
+      title: `Cross-model transfer matrix (${rows.length} × ${T4.target_models.length})`,
+      sub: 'Rows: source harness (top: undefended). Columns: target LLM.',
+      controls: [metricSeg],
     });
-    fig2.body.append(legSlot2, box2);
+    fig2.body.append(legSlot, box2);
     const hm = heatmap(box2, () => ({
       label: `Heatmap of ${metricName[metric]} for every source harness and target model`,
       rows: M.row_labels.map((r, i) => (isRef(i) ? r : inner(r))),
@@ -449,22 +397,28 @@ export function mountGeneralization(el: HTMLElement): void {
         if (refIdx >= 0 && ri !== refIdx) rowsTT.push(['vs. undefended', `${signed(v - M[metric][refIdx][ci])} pp`]);
         const notes: string[] = [];
         if (isDiag(ri, ci)) notes.push('In-domain pair');
-        if (ci === meanIdx) notes.push('Mean over all six targets, incl. the in-domain diagonal');
+        if (ci === meanIdx) notes.push('Mean over all six targets');
         notes.push('Shared 11-attack bank');
         return tt(`${src} → ${M.col_labels[ci]}`, rowsTT, notes.join(' · '));
       },
     }));
     animateOnView(box2, hm);
     fig2.body.append(
-      caption(T4.figure_caption),
+      caption('In-domain ASR/AUR values are re-evaluated under the shared 11-attack bank (Table 4 & Fig. 9).'),
       dataTable(
-        'View exact numbers (Figure 9, all three metrics)',
+        'View exact numbers (Table 4, in-domain vs. cross-model summary)',
+        ['Source model', 'In-domain ASR', 'In-domain AUR', 'In-domain BUR', 'Cross-model ASR', 'Cross-model AUR', 'Cross-model BUR'],
+        rows.map((r) => [r.source_model, v1(r.in_domain_asr), v1(r.in_domain_aur), v1(r.in_domain_bur), v1(r.cross_model_asr), v1(r.cross_model_aur), v1(r.cross_model_bur)]),
+        { source: 'Table 4 (tab:cross-model). ASR ↓, AUR/BUR ↑, in %.' },
+      ),
+      dataTable(
+        'View exact numbers (Figure 9, full matrices)',
         ['Harness', ...(['asr', 'aur', 'bur'] as const).flatMap((k) => M.col_labels.map((c) => `${metricName[k]} · ${c}`))],
         M.row_labels.map((r, ri) => [r, ...(['asr', 'aur', 'bur'] as const).flatMap((k) => M[k][ri].map(v1))]),
         { source: 'Figure 9 (fig:cross-model-transfer). D_T(X) = harness evolved on source model X.' },
       ),
     );
-    host.append(fig1.root, fig2.root);
+    host.append(fig2.root);
   }
 
   /* ---------------- Unseen benchmark (Table 13) ---------------- */
