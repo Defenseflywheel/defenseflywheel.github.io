@@ -410,9 +410,6 @@
   flex-direction: column;
   flex: 1;
 }
-.an-ab-track .figure-body > .drawer {
-  margin-top: auto;
-}
 .an-ab-hint {
   font-size: 0.76rem;
   color: var(--ink-3);
@@ -438,14 +435,6 @@
   line-height: 1.45;
   color: var(--ink);
   margin: 0 0 8px;
-}
-.an-discrepancy {
-  font-size: 0.78rem;
-  color: var(--ink-2);
-  background: var(--gold-soft);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  margin: 8px 0 0;
 }
 
 /* ---------- case studies ---------- */

@@ -1,5 +1,5 @@
 // 07 · Cost — evolution-time cost and deployment-time overhead (App. B, Tables 6–7, Fig. 6).
-import { dataTable, h, segmented } from '../lib/dom';
+import { h, segmented } from '../lib/dom';
 import { figureCard, sectionHead } from '../lib/section';
 import { deployCost, evoCost, OURS } from '../data';
 import { animateOnView, C, caption, chartBox, legend, statStrip, type LegendItem } from '../charts/analysis/common';
@@ -133,25 +133,7 @@ function buildEvolution(wrap: HTMLElement) {
     height: 300,
   }));
   animateOnView(box, ch);
-  fig.body.append(
-    caption(T6.figure_caption),
-    dataTable(
-      'View exact numbers (Table 6, components)',
-      ['Component', 'Model', 'Input uncached (M)', 'Input cached (M)', 'Output (M)', 'Cost (USD)'],
-      [
-        ...T6.rows.map((r) => [r.component, r.model, r.input_uncached_m, r.input_cached_m, r.output_m, r.cost_usd.toFixed(3)]),
-        ...T6.totals_by_model.map((r) => [`Total · ${r.model}`, '', r.input_uncached_m, r.input_cached_m, r.output_m, r.cost_usd.toFixed(3)]),
-        ['Grand total', '', '', '', '', S.grand_total_usd.toFixed(2)],
-      ],
-      { highlightRow: (r) => r[0] === 'Grand total', source: T6.caption },
-    ),
-    dataTable(
-      'View exact numbers (Fig. 6a, per round)',
-      ['Round', ...parts.map((p) => p.label), 'Total (USD)'],
-      rounds.map((r) => [`Round ${r.round}`, ...parts.map((p) => r[p.key].toFixed(3)), r.total_usd.toFixed(3)]),
-      { source: 'Per-round breakdown recovered from the bar heights of Figure 6(a); column sums match Table 6 to within $0.001.' },
-    ),
-  );
+  fig.body.append(caption(T6.figure_caption));
   wrap.append(fig.root);
 }
 
@@ -212,36 +194,6 @@ function buildDeployment(wrap: HTMLElement) {
       `${disp(rows[ci].label)} · output ${rows[ci].output_tokens} tok · ${rows[ci].model_turns} turns · ref. cost ${usd(rows[ci].ref_cost_usd_per_1k_tasks)}/1k tasks`,
   }));
   animateOnView(box, ch);
-  fig.body.append(
-    caption(T7.figure_caption),
-    dataTable(
-      'View exact numbers (Table 7 + Fig. 6b)',
-      [
-        'Snapshot',
-        'Sys. prompt (tok)',
-        'Input (k tok)',
-        'Output (tok)',
-        'Turns',
-        'Median (s)',
-        'Ref. cost ($/1k)',
-        'Sys. msgs (k)',
-        'Other conv. (k)',
-        'Tool schema (k)',
-      ],
-      rows.map((r) => [
-        disp(r.label),
-        r.system_prompt_tokens,
-        r.input_k_tokens.toFixed(2),
-        r.output_tokens,
-        r.model_turns.toFixed(2),
-        r.median_time_s.toFixed(2),
-        r.ref_cost_usd_per_1k_tasks.toFixed(2),
-        r.system_messages_k.toFixed(3),
-        r.other_conversation_k.toFixed(3),
-        r.tool_schema_framing_k.toFixed(3),
-      ]),
-      { highlightRow: (r) => String(r[0]).includes(OURS), source: 'Table 7 (tab:deployment-overhead); composition from Figure 6(b).' },
-    ),
-  );
+  fig.body.append(caption(T7.figure_caption));
   wrap.append(fig.root);
 }

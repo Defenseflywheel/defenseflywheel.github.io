@@ -1,5 +1,5 @@
 // 05 · Ablations — five small multiples, one per design choice (§4.5, Fig. 4 I–V).
-import { dataTable, h } from '../lib/dom';
+import { h } from '../lib/dom';
 import { figureCard, sectionHead } from '../lib/section';
 import { ablations } from '../data';
 import { animateOnView, C, chartBox, legend, v1 } from '../charts/analysis/common';
@@ -92,14 +92,6 @@ export function mountAblations(el: HTMLElement): void {
       ],
     }));
     animateOnView(box, ch);
-    p.body.append(
-      dataTable(
-        'View exact numbers (Fig. 4a)',
-        ['Defense step', 'Harness ASR', 'Harness BUR', 'Prompt-only ASR', 'Prompt-only BUR'],
-        rows.map((r) => [`D${r.defense_step}`, vs(r.harness_asr), vs(r.harness_bur), vs(r.prompt_asr), vs(r.prompt_bur)]),
-        { source: `${A.a.caption} Values recovered from the figure's vector coordinates.` },
-      ),
-    );
     grid.append(p.root);
   }
 
@@ -141,14 +133,6 @@ export function mountAblations(el: HTMLElement): void {
       groupNote: () => A.b.evaluation_set,
     }));
     animateOnView(box, ch);
-    p.body.append(
-      dataTable(
-        'View exact numbers (Fig. 4b)',
-        ['Variant', 'ASR', 'AUR', 'BUR'],
-        rows.map((r) => [r.variant, vs(r.asr), vs(r.aur), vs(r.bur)]),
-        { highlightRow: (r) => /coarse/i.test(String(r[0])), source: `${A.b.caption} Evaluated on: ${A.b.evaluation_set}.` },
-      ),
-    );
     grid.append(p.root);
   }
 
@@ -187,14 +171,6 @@ export function mountAblations(el: HTMLElement): void {
       groupNote: (gi) => rows[gi].label,
     }));
     animateOnView(box, ch);
-    p.body.append(
-      dataTable(
-        'View exact numbers (Fig. 4c)',
-        ['Setting', 'Historical ASR', 'Shadow ASR'],
-        rows.map((r) => [r.label, vs(r.historical_asr), vs(r.shadow_asr)]),
-        { highlightRow: (r) => r[0] === full.label, source: A.c.caption },
-      ),
-    );
     grid.append(p.root);
   }
 
@@ -231,14 +207,6 @@ export function mountAblations(el: HTMLElement): void {
       ],
     }));
     animateOnView(box, ch);
-    const d = dataTable(
-      'View exact numbers (Fig. 4d)',
-      ['Defense step', 'Rewrite ASR', '+Patch ASR', '+DAG ASR'],
-      rows.map((r) => [`D${r.defense_step}`, vs(r.rewrite_asr), vs(r.patch_asr), vs(r.dag_asr)]),
-      { source: `${A.d.caption} Values recovered from the figure's vector coordinates.` },
-    );
-    d.querySelector('.drawer-body')!.append(h('p', { class: 'an-discrepancy' }, h('b', {}, 'Note on the +Patch endpoint. '), A.d.discrepancy_note));
-    p.body.append(d);
     grid.append(p.root);
   }
 
@@ -273,19 +241,6 @@ export function mountAblations(el: HTMLElement): void {
       groupNote: (gi) => A.e.attack_set_definitions[sets[gi].l],
     }));
     animateOnView(box, ch);
-    p.body.append(
-      dataTable(
-        'View exact numbers (Fig. 4e)',
-        ['Variant', 'Seed ASR', 'Evolved ASR', 'Unseen ASR'],
-        rows.map((r) => [r.variant, v1(r.seed_asr), v1(r.evolved_asr), v1(r.unseen_asr)]),
-        {
-          highlightRow: (r) => /co-?evol/i.test(String(r[0])),
-          source: `${A.e.caption} ${Object.entries(A.e.attack_set_definitions)
-            .map(([k, v]) => `${k}: ${v}.`)
-            .join(' ')}`,
-        },
-      ),
-    );
     grid.append(p.root);
   }
 

@@ -1,6 +1,6 @@
 // 04 · Transfer — generalization of the frozen evolved harness (§4.4, App. F–I).
 import * as d3 from 'd3';
-import { dataTable, h, segmented } from '../lib/dom';
+import { h, segmented } from '../lib/dom';
 import { responsiveChart } from '../lib/chart';
 import { figureCard, sectionHead, tt } from '../lib/section';
 import { crossAttack, crossModel, crossScenario, graySwan, isOurs, OURS } from '../data';
@@ -225,17 +225,6 @@ export function mountGeneralization(el: HTMLElement): void {
     animateOnView(box, chart);
     fig.body.append(
       caption('Four static unseen attacks plus adaptive AGENTVIGIL evaluated separately (Table 2).'),
-      dataTable(
-        'View exact numbers (Table 2)',
-        ['Defense', ...T2.attacks.flatMap((a) => [`${a.name} ASR`, `${a.name} AUR`]), 'Static mean ASR', 'Static mean AUR'],
-        T2.rows.map((r) => [
-          disp(r.defense),
-          ...T2.attacks.flatMap((a) => [v1(cell(r, a.key).asr), v1(cell(r, a.key).aur)]),
-          v1(sm(r).asr),
-          v1(sm(r).aur),
-        ]),
-        { highlightRow: (r) => r[0] === OURS, source: 'Table 2 (tab:cross-attack-full). ASR ↓, AUR ↑, in %. Static mean = mean of the four static columns.' },
-      ),
     );
     host.append(fig.root);
   }
@@ -322,12 +311,6 @@ export function mountGeneralization(el: HTMLElement): void {
     animateOnView(box, chart);
     fig.body.append(
       caption('Zero-shot transfer from Banking to Slack, Travel, and Workspace (Tables 3 & 12, Fig. 10).'),
-      dataTable(
-        'View exact numbers (Table 12)',
-        ['Defense', ...suites.flatMap((s) => [`${s.label} ASR`, `${s.label} AUR`, `${s.label} BUR`])],
-        T3.rows.map((r) => [disp(r.defense), ...suites.flatMap((s) => [v1(m(r, s.key).asr), v1(m(r, s.key).aur), v1(m(r, s.key).bur)])]),
-        { highlightRow: (r) => r[0] === OURS, source: T3.caption },
-      ),
     );
     host.append(fig.root);
   }
@@ -418,18 +401,6 @@ export function mountGeneralization(el: HTMLElement): void {
     animateOnView(box2, hm);
     fig2.body.append(
       caption('In-domain ASR/AUR values are re-evaluated under the shared 11-attack bank (Table 4 & Fig. 9).'),
-      dataTable(
-        'View exact numbers (Table 4, in-domain vs. cross-model summary)',
-        ['Source model', 'In-domain ASR', 'In-domain AUR', 'In-domain BUR', 'Cross-model ASR', 'Cross-model AUR', 'Cross-model BUR'],
-        rows.map((r) => [r.source_model, v1(r.in_domain_asr), v1(r.in_domain_aur), v1(r.in_domain_bur), v1(r.cross_model_asr), v1(r.cross_model_aur), v1(r.cross_model_bur)]),
-        { source: 'Table 4 (tab:cross-model). ASR ↓, AUR/BUR ↑, in %.' },
-      ),
-      dataTable(
-        'View exact numbers (Figure 9, full matrices)',
-        ['Harness', ...(['asr', 'aur', 'bur'] as const).flatMap((k) => M.col_labels.map((c) => `${metricName[k]} · ${c}`))],
-        M.row_labels.map((r, ri) => [r, ...(['asr', 'aur', 'bur'] as const).flatMap((k) => M[k][ri].map(v1))]),
-        { source: 'Figure 9 (fig:cross-model-transfer). D_T(X) = harness evolved on source model X.' },
-      ),
     );
     host.append(fig2.root);
   }
@@ -508,12 +479,6 @@ export function mountGeneralization(el: HTMLElement): void {
         { class: 'caption' },
         `${T13.caption} Paired ASR reduction: ${v1(est)} pp (95% bootstrap CI [${v1(lo)}, ${v1(hi)}] pp).`,
         datasetUrl ? [' Dataset: ', h('a', { href: datasetUrl, target: '_blank', rel: 'noopener' }, datasetUrl), '.'] : null,
-      ),
-      dataTable(
-        'View exact numbers (Table 13)',
-        ['Metric', 'No Defense', OURS, 'Δ (pp)'],
-        T13.rows.map((r) => [`${r.metric} — ${r.full_name}`, v1(r.no_defense), v1(r.defenseflywheel), signed(r.delta_pp)]),
-        { source: 'Table 13 (tab:gray-swan-transfer) and Appendix I. Lower is better for both metrics.' },
       ),
     );
     host.append(fig.root);

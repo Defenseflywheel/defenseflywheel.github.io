@@ -1,6 +1,6 @@
 // 02 · Core results — Table 1 / Fig. 1 Pareto explorer + Fig. 3 co-evolution viewer.
 import * as d3 from 'd3';
-import { h, dataTable, segmented } from '../lib/dom';
+import { h, segmented } from '../lib/dom';
 import { axisBottom, axisLabel, axisLeft, paretoFront, responsiveChart, stairPath } from '../lib/chart';
 import { sectionHead, figureCard, tt } from '../lib/section';
 import { showTip, hideTip } from '../lib/tooltip';
@@ -479,12 +479,6 @@ export function mountResults(el: HTMLElement): void {
 
   fig.root.append(
     h('figcaption', {}, h('b', {}, 'Figure 1 (interactive). '), 'Switch models and utility axis to explore Table 1 across all five LLMs.'),
-    dataTable(
-      'View exact numbers',
-      ['Defense', 'Family', 'ASR', 'AUR', 'BUR'],
-      main.rows.map((r) => [r.defense, r.family, r.overall_asr.toFixed(1), r.overall_aur.toFixed(1), r.overall_bur.toFixed(1)]),
-      { caption: 'Overall (mean of 5 LLMs), Table 1', highlightRow: (r) => r[0] === OURS },
-    ),
   );
   wrap.append(fig.root, tableDeepDive);
   update();

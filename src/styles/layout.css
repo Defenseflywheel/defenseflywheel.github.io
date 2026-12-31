@@ -480,11 +480,6 @@ button.legend-item[aria-pressed='false'] {
 .drawer-body {
   margin-top: 10px;
 }
-.drawer .src {
-  font-size: 0.75rem;
-  color: var(--ink-3);
-  margin-top: 6px;
-}
 .deep-dive {
   margin-top: 16px;
   border: 1px solid var(--line);
@@ -534,44 +529,6 @@ button.legend-item[aria-pressed='false'] {
 .table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-}
-.data-table {
-  border-collapse: collapse;
-  font-size: 0.8rem;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-}
-.data-table caption {
-  text-align: left;
-  color: var(--ink-3);
-  font-size: 0.78rem;
-  padding-bottom: 6px;
-}
-.data-table th,
-.data-table td {
-  padding: 5px 9px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  white-space: nowrap;
-}
-.data-table thead th {
-  font-weight: 600;
-  color: var(--ink-3);
-  font-size: 0.74rem;
-  border-bottom-color: var(--line-strong);
-}
-.data-table .num {
-  text-align: right;
-}
-.data-table tbody th {
-  font-weight: 550;
-}
-.data-table tr.is-ours {
-  background: var(--def-soft);
-}
-.data-table tr.is-ours th {
-  color: var(--def-ink);
-  font-weight: 700;
 }
 
 /* ---------- chart primitives ---------- */

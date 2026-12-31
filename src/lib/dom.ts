@@ -103,35 +103,3 @@ export function segmented<T extends string>(
   wrap.set = (v: T) => select(v, false);
   return wrap;
 }
-
-/** Collapsible "view exact numbers" drawer with a data table. */
-export function dataTable(
-  summary: string,
-  columns: string[],
-  rows: (string | number)[][],
-  opts: { caption?: string; source?: string; highlightRow?: (r: (string | number)[]) => boolean } = {},
-): HTMLDetailsElement {
-  const table = h(
-    'table',
-    { class: 'data-table' },
-    opts.caption ? h('caption', {}, opts.caption) : null,
-    h('thead', {}, h('tr', {}, columns.map((c, i) => h('th', { scope: 'col', class: i ? 'num' : '' }, c)))),
-    h(
-      'tbody',
-      {},
-      rows.map((r) =>
-        h(
-          'tr',
-          { class: opts.highlightRow?.(r) ? 'is-ours' : '' },
-          r.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, String(c)) : h('td', { class: 'num' }, String(c)))),
-        ),
-      ),
-    ),
-  );
-  return h(
-    'details',
-    { class: 'drawer' },
-    h('summary', {}, summary),
-    h('div', { class: 'drawer-body' }, h('div', { class: 'table-scroll' }, table), opts.source ? h('p', { class: 'src' }, opts.source) : null),
-  );
-}

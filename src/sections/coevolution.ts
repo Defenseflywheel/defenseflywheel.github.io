@@ -1,6 +1,6 @@
 // Co-evolution block inside 02 · Core results — step-through viewer for Fig. 3.
 import * as d3 from 'd3';
-import { h, dataTable, esc } from '../lib/dom';
+import { h, esc } from '../lib/dom';
 import { axisLeft, responsiveChart, type ChartFrame } from '../lib/chart';
 import { figureCard, tt } from '../lib/section';
 import { showTip, hideTip } from '../lib/tooltip';
@@ -404,11 +404,6 @@ export function buildCoevolutionBlock(): HTMLElement {
       'ASR, AUR, and BUR across alternating attacker and defender updates on GPT-4o, with schematic mechanism-oriented excerpts (',
       h('span', { class: 'goal' }, '<malicious goal>'),
       ' stands in for the task-specific payload).',
-    ),
-    dataTable(
-      'View exact numbers',
-      ['Step', 'ASR', 'AUR', 'BUR'],
-      data.map((d) => [d.label, d.asr.toFixed(1), d.aur.toFixed(1), d.bur.toFixed(1)]),
     ),
   );
   wrap.append(fig.root);

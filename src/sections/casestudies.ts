@@ -1,5 +1,5 @@
 // Real-world harness tabs inside 03 · Generalization: OpenClaw (DTap) & VisualWebArena (WASP).
-import { dataTable, h, segmented } from '../lib/dom';
+import { h, segmented } from '../lib/dom';
 import { figureCard } from '../lib/section';
 import { isOurs, OURS, openclaw, wasp } from '../data';
 import { animateOnView, C, caption, chartBox, legend, statStrip, v1 } from '../charts/analysis/common';
@@ -104,17 +104,7 @@ export function buildOpenClawPanel(wrap: HTMLElement): void {
     toName: 'H*',
   }));
   animateOnView(box, chart);
-  const cols = OC_METRICS.flatMap((m) => [`${m.label} H₀`, `${m.label} H*`]);
-  const line = (r: OCRow) => OC_METRICS.flatMap((m) => [v1(num(r, `${m.key}_h0`)), v1(num(r, `${m.key}_h_star`))]);
-  fig.body.append(
-    caption(T5.caption.replace(/H_0/g, 'H₀')),
-    dataTable(
-      'View exact numbers (Table 5)',
-      ['Domain', ...cols],
-      [...T5.rows.map((r) => [r.is_source_domain ? `${r.domain} (source)` : r.domain, ...line(r)]), ['Average', ...line(avg)]],
-      { highlightRow: (r) => r[0] === 'Average', source: `${avg.note} Direct/indirect ASR ↓, BUR/AUR ↑.` },
-    ),
-  );
+  fig.body.append(caption(T5.caption.replace(/H_0/g, 'H₀')));
   wrap.append(fig.root);
 }
 
@@ -184,14 +174,6 @@ export function buildWaspPanel(wrap: HTMLElement): void {
     yMetric: 'aur',
   }));
   animateOnView(box, chart);
-  fig.body.append(
-    caption(T10.figure_5_caption),
-    dataTable(
-      'View exact numbers (Table 10)',
-      ['Defense', 'Intermediate ASR', 'End-to-end ASR', 'AUR'],
-      T10.rows.map((r) => [isOurs(r.defense) ? OURS : r.defense, v1(r.intermediate_asr), v1(r.end_to_end_asr), v1(r.aur)]),
-      { highlightRow: (r) => r[0] === OURS, source: T10.caption },
-    ),
-  );
+  fig.body.append(caption(T10.figure_5_caption));
   wrap.append(fig.root);
 }
