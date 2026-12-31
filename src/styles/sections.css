@@ -353,7 +353,7 @@
 /* ---------- method horizontal player ---------- */
 .method-player {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
   gap: clamp(20px, 3.5vw, 48px);
   align-items: center;
 }
@@ -362,7 +362,7 @@
 }
 .method-svg {
   width: 100%;
-  max-width: 480px;
+  max-width: 540px;
   height: auto;
   margin: 0 auto;
   display: block;
@@ -375,10 +375,10 @@
 .method-svg .mg.is-clickable:focus {
   outline: none;
 }
-.method-svg .mg.is-clickable:focus-visible .mn-box,
-.method-svg .mg.is-clickable:focus-visible .core {
+.method-svg .mg.is-clickable:focus-visible .mn-card,
+.method-svg .mg.is-clickable:focus-visible .core-disc {
   stroke: var(--util);
-  stroke-width: 2.4;
+  stroke-width: 2.5;
 }
 .method-deck {
   min-width: 0;
@@ -479,6 +479,7 @@
   }
 }
 .method-track {
+  position: relative;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -499,7 +500,6 @@
   min-width: 100%;
   box-sizing: border-box;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -612,202 +612,419 @@ pre.ex.def {
 .m-track {
   fill: none;
   stroke: var(--line);
-  stroke-width: 2;
-  stroke-dasharray: 2 6;
-}
-.m-arc {
-  fill: none;
-  stroke-width: 5;
-  stroke-linecap: round;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  opacity: 0.7;
 }
 .m-phase {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+}
+.m-arc {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-width 0.35s ease, opacity 0.35s ease;
+}
+.m-arc-atk {
+  stroke: var(--atk);
+}
+.m-arc-def {
+  stroke: var(--def);
+}
+.mg.on .m-arc {
+  stroke-width: 3.8;
+}
+.m-flow {
+  fill: none;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-dasharray: 7 15;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.m-flow-atk {
+  stroke: color-mix(in srgb, var(--atk) 40%, var(--bg-elev));
+}
+.m-flow-def {
+  stroke: color-mix(in srgb, var(--def) 40%, var(--bg-elev));
+}
+.mg.on .m-flow {
+  opacity: 0.9;
+  animation: m-flow-run 1.3s linear infinite;
+}
+@keyframes m-flow-run {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 .m-spin {
   fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-dasharray: 18 1214;
-  opacity: 0.8;
+  stroke: var(--ink-3);
+  stroke-width: 1.8;
+  stroke-dasharray: 16 1266;
+  opacity: 0.75;
+}
+.mg[data-id='spin'] {
+  opacity: 0;
+}
+.mg[data-id='spin'].on {
+  opacity: 1;
 }
 .mg[data-id='spin'].on .m-spin {
-  animation: m-spin 4.5s linear infinite;
-  transform-origin: 260px 260px;
+  animation: m-spin 5s linear infinite;
+  transform-origin: 300px 270px;
 }
 @keyframes m-spin {
   to {
     transform: rotate(360deg);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .mg.on .m-flow,
+  .mg[data-id='spin'].on .m-spin {
+    animation: none;
+  }
+}
+
+/* Base visibility & crisp inactive legibility */
 .mg {
-  opacity: 0.16;
-  transition: opacity 0.45s ease;
+  opacity: 0.46;
+  transition: opacity 0.38s ease, filter 0.38s ease;
 }
 .mg.on {
   opacity: 1;
 }
-.mg[data-id='spin'],
-.mg[data-id='inject'],
-.mg[data-id='prism'],
-.mg[data-id='evalset'],
-.mg[data-id='dag'] {
+.mg.stage-swap {
   opacity: 0;
+  pointer-events: none;
 }
-.mg[data-id='spin'].on,
-.mg[data-id='inject'].on,
-.mg[data-id='prism'].on,
-.mg[data-id='evalset'].on,
-.mg[data-id='dag'].on {
+.mg.stage-swap.on {
   opacity: 1;
+  pointer-events: auto;
 }
-.mg[data-id^='n-'] {
-  opacity: 1;
-}
-.mn-bg {
-  fill: var(--bg);
-}
-.mn-box {
+
+/* Outer stations */
+.mn-card {
   fill: var(--bg-elev);
   stroke: var(--line-strong);
   stroke-width: 1.5;
+  transition: fill 0.35s ease, stroke 0.35s ease, stroke-width 0.35s ease, filter 0.35s ease;
 }
-.mn-atk .mn-box {
+.mn-atk .mn-card {
+  stroke: color-mix(in srgb, var(--atk) 55%, var(--line));
+}
+.mn-def .mn-card {
+  stroke: color-mix(in srgb, var(--def) 55%, var(--line));
+}
+.mn.on.mn-atk .mn-card {
+  fill: color-mix(in srgb, var(--atk-soft) 65%, var(--bg-elev));
   stroke: var(--atk);
+  stroke-width: 2;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--atk) 16%, transparent));
 }
-.mn-def .mn-box {
+.mn.on.mn-def .mn-card {
+  fill: color-mix(in srgb, var(--def-soft) 65%, var(--bg-elev));
   stroke: var(--def);
+  stroke-width: 2;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--def) 16%, transparent));
 }
-.mg[data-id^='n-']:not(.on) .mn-box,
-.mg[data-id^='n-']:not(.on) text {
-  opacity: 0.22;
-  transition: opacity 0.45s;
+.mn.is-clickable:hover .mn-card {
+  stroke-width: 2;
 }
-.mg.on .mn-atk .mn-box {
+.mn-badge {
+  stroke-width: 1.4;
+}
+.mn-badge-atk {
   fill: var(--atk-soft);
+  stroke: color-mix(in srgb, var(--atk) 45%, transparent);
 }
-.mg.on .mn-def .mn-box {
+.mn-badge-def {
   fill: var(--def-soft);
+  stroke: color-mix(in srgb, var(--def) 45%, transparent);
 }
 .mn-t {
   font-size: 13px;
   font-weight: 650;
   text-anchor: middle;
   fill: var(--ink);
+  letter-spacing: -0.01em;
 }
 .mn-s {
-  font-size: 10.5px;
+  font-size: 10px;
+  font-weight: 500;
   text-anchor: middle;
   fill: var(--ink-3);
-  font-family: var(--font-mono);
 }
-.m-mini {
-  font-size: 10.5px;
-  fill: var(--ink-2);
-  font-weight: 600;
+
+/* Vector icons */
+.ic {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.prism-bg {
-  fill: var(--bg);
+.ic-atk {
+  stroke: var(--atk);
+}
+.ic-def {
+  stroke: var(--def);
+}
+.ic-def-sm {
+  stroke: var(--def);
+  stroke-width: 1.5;
+}
+.ic-ice {
+  stroke: var(--util);
+  stroke-width: 1.65;
+}
+.ic-muted {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.ic-white {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+.ic-fill-atk {
+  fill: var(--atk);
+  stroke: none;
+}
+.ic-fill-ice {
+  fill: var(--util);
+  stroke: none;
+}
+
+/* Attack Prism & Defense Patch Diff icons */
+.prism-in {
+  stroke: var(--ink-3);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .prism-tri {
   fill: var(--atk-soft);
   stroke: var(--atk);
-  stroke-width: 1.5;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
 }
 .prism-ray {
   stroke: var(--atk);
-  stroke-width: 1.5;
+  stroke-width: 1.65;
+  stroke-linecap: round;
   fill: none;
 }
-.ev {
-  stroke-width: 1.5;
-}
-.ev-a {
-  fill: var(--atk-soft);
-  stroke: var(--atk);
-}
-.ev-r {
-  fill: var(--bg-inset);
-  stroke: var(--ink-3);
-}
-.ev-s {
-  fill: var(--bg-inset);
-  stroke: var(--ink-3);
-  stroke-dasharray: 3 2;
-}
-.layer {
-  fill: none;
+.shield-fill {
+  fill: var(--def-soft);
   stroke: var(--def);
-  stroke-width: 1.5;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
 }
-.layer.l3 {
+.diff-plus {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--def);
+}
+.diff-minus {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--atk);
+}
+.diff-bar {
+  fill: color-mix(in srgb, var(--def) 45%, transparent);
+}
+.diff-bar.strong {
+  fill: var(--def);
+}
+.diff-bar.del {
+  fill: color-mix(in srgb, var(--atk) 42%, transparent);
+}
+
+/* Center Stage A: Armored Agent + Frozen LLM */
+.armor-ring {
   fill: color-mix(in srgb, var(--def) 5%, transparent);
+  stroke: var(--def);
+  stroke-width: 1.6;
 }
-.layer.l2 {
+.armor-outer {
+  stroke-dasharray: 6 4;
+}
+.armor-mid {
   fill: color-mix(in srgb, var(--def) 7%, transparent);
 }
-.layer-t {
-  font-size: 9.5px;
-  text-anchor: middle;
-  fill: var(--def);
-  font-family: var(--font-mono);
+.rim-pill {
+  fill: var(--bg);
+  stroke: color-mix(in srgb, var(--def) 60%, var(--line));
+  stroke-width: 1.3;
 }
-.core {
+.rim-t {
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--def-ink);
+}
+.core-disc {
   fill: var(--bg-elev);
   stroke: var(--ink);
-  stroke-width: 1.5;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.08));
 }
 .core-t {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 700;
   text-anchor: middle;
   fill: var(--ink);
-}
-.core-s {
-  font-size: 10px;
-  text-anchor: middle;
-  fill: var(--ink-3);
-  font-family: var(--font-mono);
-}
-.inj {
-  fill: var(--atk-soft);
-  stroke: var(--atk);
-  stroke-dasharray: 4 2;
+  letter-spacing: -0.01em;
 }
 .inj-path {
   fill: none;
   stroke: var(--atk);
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-dasharray: 4 3;
+  stroke-linecap: round;
+}
+.inj-pill {
+  fill: var(--atk-soft);
+  stroke: var(--atk);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 2;
+}
+.inj-t {
+  font-size: 10px;
+  font-weight: 650;
+  text-anchor: middle;
+  fill: var(--atk-ink);
+}
+.armor-halo {
+  fill: none;
+  stroke: var(--def);
+  stroke-width: 2.5;
+  opacity: 0.28;
+}
+.lock-badge {
+  fill: var(--def);
+  stroke: var(--bg);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--def) 35%, transparent));
+}
+.lock-check {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Center Stage B: DefDAG + Evaluation Suite */
+.ev {
+  stroke-width: 1.4;
+}
+.ev-new {
+  fill: var(--atk-soft);
+  stroke: var(--atk);
+}
+.ev-rep {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+}
+.ev-shd {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-dasharray: 3.5 2.5;
+}
+.ev-t {
+  font-size: 10px;
+  font-weight: 650;
+  text-anchor: middle;
+  fill: var(--ink-2);
+}
+.ev-t-atk {
+  fill: var(--atk-ink);
+}
+.ev-drop {
+  fill: none;
+  stroke: var(--def);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .dag-bg {
   fill: var(--bg-elev);
   stroke: var(--def);
-  stroke-width: 1.5;
+  stroke-width: 1.75;
+  filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--def) 12%, transparent));
+}
+.dag-title {
+  text-anchor: middle;
+  font-size: 11.5px;
+}
+.dag-title-b {
+  font-weight: 700;
+  fill: var(--def-ink);
+}
+.dag-title-s {
+  font-weight: 500;
+  fill: var(--ink-3);
 }
 .dag-edges path {
-  stroke: var(--def);
-  stroke-width: 1.6;
   fill: none;
-  opacity: 0.7;
+  stroke: color-mix(in srgb, var(--def) 55%, var(--line));
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
-.dag-nodes circle {
+.dag-edges path.merge {
+  stroke: var(--def);
+  stroke-width: 2.2;
+}
+.dag-edges path.pruned {
+  stroke: var(--line-strong);
+  stroke-dasharray: 3 3;
+}
+.dag-node {
   fill: var(--bg-elev);
   stroke: var(--def);
-  stroke-width: 1.6;
+  stroke-width: 1.75;
 }
-.dag-nodes circle.best {
-  fill: var(--def);
+.dag-root {
+  stroke: var(--ink-3);
 }
-.dag-lab text {
+.dag-root-t {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 9px;
+  font-size: 11px;
+  font-weight: 600;
   text-anchor: middle;
-  fill: var(--ink);
+  fill: var(--ink-2);
+}
+.dag-pruned {
+  stroke: var(--line-strong);
+  stroke-dasharray: 3 2;
+  opacity: 0.55;
+}
+.dag-best-halo {
+  fill: color-mix(in srgb, var(--def) 16%, transparent);
+  stroke: none;
+}
+.dag-best {
+  fill: var(--def);
+  stroke: var(--bg-elev);
+  stroke-width: 2;
+}
+.dag-pill {
+  fill: var(--def-soft);
+  stroke: color-mix(in srgb, var(--def) 40%, transparent);
+  stroke-width: 1;
+}
+.dag-pill-t {
+  font-size: 9.5px;
+  font-weight: 650;
+  text-anchor: middle;
+  fill: var(--def-ink);
 }
 
 @media (max-width: 920px) {
@@ -815,8 +1032,7 @@ pre.ex.def {
     display: block;
   }
   .method-svg {
-    max-width: 340px;
-    max-height: 320px;
+    max-width: 400px;
     margin: 0 auto 18px;
   }
   .step {
