@@ -69,7 +69,8 @@ export function heatmap(container: HTMLElement, getOpts: () => HeatOpts) {
     g.append('text')
       .attr('class', 'an-hm-title')
       .attr('x', -margin.left + 2)
-      .attr('y', -42)
+      .attr('y', narrow ? -42 : -8)
+      .attr('dy', narrow ? 14 : 0)
       .text(`${o.rowTitle} ↓`);
 
     const colL = g

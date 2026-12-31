@@ -41,21 +41,24 @@ export function dumbbell(container: HTMLElement, getRows: () => DumbRow[], getOp
   const layout = () => {
     const rows = getRows();
     const groups = rows.filter((r) => r.groupStart).length;
-    return { rows, height: 34 + rows.length * ROW + groups * HEAD + 8 };
+    return { rows, height: 46 + rows.length * ROW + groups * HEAD + 8 };
   };
 
   const chart = responsiveChart(
     container,
     {
       height: () => layout().height,
-      margin: (w) => ({ top: 30, right: w < 480 ? 50 : 62, bottom: 6, left: w < 480 ? 96 : 150 }),
+      margin: (w) => ({ top: w < 480 ? 42 : 30, right: w < 480 ? 46 : 62, bottom: 6, left: w < 480 ? 104 : 150 }),
       label: getOpts().label,
     },
     (f: ChartFrame) => draw(f),
   );
 
-  function draw({ svg, g, width, margin }: ChartFrame) {
+  function draw({ svg, g, width, margin, outerWidth }: ChartFrame) {
     const o = getOpts();
+    const narrow = outerWidth < 480;
+    const maxChars = Math.floor((margin.left - 12) / 6.4);
+    const fit = (s: string) => (narrow && s.length > maxChars ? `${s.slice(0, maxChars - 1)}…` : s);
     const { rows } = layout();
     svg.attr('aria-label', o.label);
     const unit = o.unit ?? '%';
@@ -91,14 +94,14 @@ export function dumbbell(container: HTMLElement, getRows: () => DumbRow[], getOp
     g.append('text')
       .attr('class', 'axis-label')
       .attr('x', -margin.left + 2)
-      .attr('y', -14)
+      .attr('y', narrow ? -28 : -14)
       .attr('text-anchor', 'start')
       .attr('style', `fill:${mc}`)
       .text(`${o.metricLabel} (${unit}) ${o.lowerBetter ? '↓' : '↑'}`);
     g.append('text')
       .attr('class', 'chart-note')
       .attr('x', width + margin.right - 2)
-      .attr('y', -14)
+      .attr('y', narrow ? -28 : -14)
       .attr('text-anchor', 'end')
       .text('Δ');
 
@@ -140,9 +143,10 @@ export function dumbbell(container: HTMLElement, getRows: () => DumbRow[], getOp
       .attr('class', 'an-rlabel')
       .attr('x', -margin.left + 8)
       .attr('y', 4)
-      .text((d) => d.label);
+      .attr('style', (d) => (narrow && d.tag ? `fill:${C.gold}` : null))
+      .text((d) => fit(d.label));
     row
-      .filter((d) => !!d.tag)
+      .filter((d) => !!d.tag && !narrow)
       .append('text')
       .attr('class', 'an-rtag')
       .attr('x', -margin.left + 8)
@@ -210,7 +214,7 @@ export function dumbbell(container: HTMLElement, getRows: () => DumbRow[], getOp
       ];
       if (d.cmp !== undefined && d.cmp !== null && o.cmpName) rowsTT.push([o.cmpName, `${v1(d.cmp)}${unit}`]);
       rowsTT.push(['Δ', `${signed(d.to - d.from)} pp`]);
-      return tt(`${d.label} · ${o.metricLabel}`, [...rowsTT, ...(d.tipExtra ?? [])], d.note);
+      return tt(`${d.label}${d.tag ? ` (${d.tag})` : ''} · ${o.metricLabel}`, [...rowsTT, ...(d.tipExtra ?? [])], d.note);
     });
 
     animate = false;

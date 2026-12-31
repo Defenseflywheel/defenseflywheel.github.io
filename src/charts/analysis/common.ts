@@ -6,6 +6,11 @@ import { h } from '../../lib/dom';
 import { hideTip, showTip, showTipAt } from '../../lib/tooltip';
 import type { Sel } from '../../lib/chart';
 
+// d3's package.json declares `sideEffects: false`, so the bundler drops
+// d3-transition's prototype patch (selection.transition) unless one of its
+// exports is referenced. This reference keeps it in the bundle.
+if (typeof d3.transition !== 'function') console.warn('[analysis] d3-transition missing');
+
 export type Css = string; // e.g. 'var(--def)'
 
 export const C = {
@@ -161,7 +166,12 @@ export function statStrip(items: StatItem[]): HTMLElement {
 
 /** Wrap the figure body with a caption paragraph. */
 export function caption(text: string | Node): HTMLElement {
-  return h('figcaption', {}, text);
+  return h('figcaption', {}, typeof text === 'string' ? clean(text) : text);
+}
+
+/** Normalize LaTeX-isms that survive in verbatim captions (en dashes, >=). */
+export function clean(s: string): string {
+  return s.replace(/--/g, '–').replace(/>=/g, '≥').replace(/<=/g, '≤');
 }
 
 /**

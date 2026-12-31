@@ -94,6 +94,7 @@ function buildEvolution(wrap: HTMLElement) {
   const ch = stackedBars(box, () => ({
     label: 'Stacked bars of evolution cost per round, split by component',
     cats: rounds.map((r) => `Round ${r.round}`),
+    catsShort: rounds.map((r) => `R${r.round}`),
     parts,
     value: (ci, key) => rounds[ci][key],
     totalLabel: (ci) => `$${rounds[ci].bar_label.toFixed(1)}`,

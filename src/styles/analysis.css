@@ -418,7 +418,7 @@
 }
 .an-audit-row {
   display: grid;
-  grid-template-columns: 74px 1fr 64px;
+  grid-template-columns: 64px 1fr 104px;
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;

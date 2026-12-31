@@ -4,7 +4,7 @@ import { dataTable, h, segmented } from '../lib/dom';
 import { responsiveChart } from '../lib/chart';
 import { figureCard, sectionHead, tt } from '../lib/section';
 import { crossAttack, crossModel, crossScenario, graySwan, isOurs, OURS } from '../data';
-import { animateOnView, C, caption, chartBox, legend, signed, statStrip, v1 } from '../charts/analysis/common';
+import { animateOnView, C, caption, chartBox, clean, legend, signed, statStrip, v1 } from '../charts/analysis/common';
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
 import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
 import { groupedBars } from '../charts/analysis/bars';
@@ -76,10 +76,10 @@ export function mountGeneralization(el: HTMLElement): void {
 
   type Tab = 'attacks' | 'suites' | 'models' | 'bench';
   const panels: Record<Tab, { el: HTMLElement; build: () => void; built: boolean }> = {
-    attacks: { el: h('div', { class: 'an-panel', role: 'tabpanel', 'aria-label': 'Unseen attacks' }), build: buildAttacks, built: false },
-    suites: { el: h('div', { class: 'an-panel', role: 'tabpanel', 'aria-label': 'Unseen suites' }), build: buildSuites, built: false },
-    models: { el: h('div', { class: 'an-panel', role: 'tabpanel', 'aria-label': 'Unseen models' }), build: buildModels, built: false },
-    bench: { el: h('div', { class: 'an-panel', role: 'tabpanel', 'aria-label': 'Unseen benchmark' }), build: buildBench, built: false },
+    attacks: { el: h('div', { class: 'an-panel', id: 'transfer-attacks', role: 'tabpanel', 'aria-label': 'Unseen attacks' }), build: buildAttacks, built: false },
+    suites: { el: h('div', { class: 'an-panel', id: 'transfer-suites', role: 'tabpanel', 'aria-label': 'Unseen suites' }), build: buildSuites, built: false },
+    models: { el: h('div', { class: 'an-panel', id: 'transfer-models', role: 'tabpanel', 'aria-label': 'Unseen models' }), build: buildModels, built: false },
+    bench: { el: h('div', { class: 'an-panel', id: 'transfer-bench', role: 'tabpanel', 'aria-label': 'Unseen benchmark' }), build: buildBench, built: false },
   };
   const show = (t: Tab) => {
     (Object.keys(panels) as Tab[]).forEach((k) => {
@@ -105,7 +105,21 @@ export function mountGeneralization(el: HTMLElement): void {
   tabs.classList.add('an-tabs');
   wrap.append(h('div', { class: 'an-tabbar' }, tabs), ...Object.values(panels).map((p) => p.el));
   el.append(wrap);
-  show('attacks');
+  // deep links: #transfer-attacks | #transfer-suites | #transfer-models | #transfer-bench
+  const fromHash = (): Tab | null => {
+    const m = /^#transfer-(attacks|suites|models|bench)$/.exec(location.hash);
+    return m ? (m[1] as Tab) : null;
+  };
+  const initial = fromHash() ?? 'attacks';
+  tabs.set(initial);
+  show(initial);
+  window.addEventListener('hashchange', () => {
+    const t = fromHash();
+    if (t) {
+      tabs.set(t);
+      show(t);
+    }
+  });
 
   /* ---------------- Unseen attacks (Table 2) ---------------- */
   function buildAttacks() {
@@ -322,7 +336,7 @@ export function mountGeneralization(el: HTMLElement): void {
         { value: `${v1(bMin)}–${v1(bMax)}`, label: 'Cross-model BUR range over the six source harnesses (%)', tone: 'util' },
         { value: String(rows.length * T4.target_models.length), label: 'Source → target pairs, no adaptation', tone: 'base' },
       ]),
-      h('p', { class: 'an-callout' }, h('b', {}, 'Shared attack bank. '), `${T4.evaluation_protocol.shared_attack_bank}. ${T4.evaluation_protocol.note}`),
+      h('p', { class: 'an-callout' }, h('b', {}, 'Shared attack bank. '), clean(`${T4.evaluation_protocol.shared_attack_bank}. ${T4.evaluation_protocol.note}`)),
     );
 
     const metricSegs: (HTMLElement & { set: (v: Metric) => void })[] = [];
@@ -427,7 +441,7 @@ export function mountGeneralization(el: HTMLElement): void {
       diag: isDiag,
       refRow: refIdx >= 0 ? refIdx : undefined,
       meanCol: meanIdx >= 0 ? meanIdx : undefined,
-      rowTitle: 'Harness evolved on',
+      rowTitle: 'Harness',
       colTitle: 'Evaluated on',
       tip: (ri, ci) => {
         const src = isRef(ri) ? M.row_labels[ri] : `Harness from ${inner(M.row_labels[ri])}`;
@@ -530,7 +544,7 @@ export function mountGeneralization(el: HTMLElement): void {
         h('dt', {}, 'Models'),
         h('dd', {}, `Victim ${P.models.victim} · world simulator ${P.models.world_sim} · judge ${P.models.judge}`),
         h('dt', {}, 'Rollouts'),
-        h('dd', {}, P.rollouts),
+        h('dd', {}, clean(P.rollouts)),
         h('dt', {}, 'Uncertainty'),
         h('dd', {}, `Paired ASR reduction ${v1(est)} pp, 95% bootstrap CI [${v1(lo)}, ${v1(hi)}] pp${lo > 0 ? ' (the interval excludes zero)' : ''}.`),
       ),

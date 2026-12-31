@@ -56,7 +56,7 @@ export function groupedBars(container: HTMLElement, getOpts: () => GroupedOpts) 
     container,
     {
       height: () => getOpts().height ?? 230,
-      margin: { top: 18, right: 6, bottom: 30, left: 40 },
+      margin: { top: 26, right: 6, bottom: 30, left: 40 },
       label: getOpts().label,
     },
     (f) => draw(f),
@@ -81,7 +81,7 @@ export function groupedBars(container: HTMLElement, getOpts: () => GroupedOpts) 
     g.append('text')
       .attr('class', 'axis-label')
       .attr('x', -36)
-      .attr('y', -6)
+      .attr('y', -13)
       .attr('style', o.yColor ? `fill:${o.yColor}` : null)
       .text(o.yLabel);
     g.append('line').attr('class', 'an-baseline').attr('x1', 0).attr('x2', width).attr('y1', height).attr('y2', height);
@@ -131,8 +131,9 @@ export function groupedBars(container: HTMLElement, getOpts: () => GroupedOpts) 
         .ease(d3.easeCubicOut)
         .attr('y', (gi) => y(o.value(gi, si)))
         .attr('height', (gi) => height - y(o.value(gi, si)));
-      if (x1.bandwidth() >= 20) {
+      if (x1.bandwidth() >= 12) {
         grp
+          .filter((gi) => fmt(o.value(gi, si)).length * 5.9 <= x1.bandwidth() + x1.step() * 0.1 + 2)
           .append('text')
           .attr('class', `an-bval${s.ours ? ' ours' : ''}`)
           .attr('x', x1(si)! + x1.bandwidth() / 2)
@@ -181,6 +182,7 @@ export interface StackPart {
 export interface StackOpts {
   label: string;
   cats: string[];
+  catsShort?: string[];
   parts: StackPart[];
   value: (ci: number, key: string) => number;
   totalLabel?: (ci: number) => string;
@@ -208,18 +210,20 @@ export function stackedBars(container: HTMLElement, getOpts: () => StackOpts) {
     svg.attr('aria-label', o.label);
     const totals = o.cats.map((_c, ci) => d3.sum(o.parts, (p) => o.value(ci, p.key)));
     const x = d3.scaleBand<number>().domain(d3.range(o.cats.length)).range([0, width]).padding(0.32);
+    // with a secondary line, bars use the lower tier and the line the upper tier
+    const barTop = o.line ? height * 0.34 : 0;
     const y = d3
       .scaleLinear()
-      .domain([0, (d3.max(totals) ?? 1) * 1.12])
+      .domain([0, (d3.max(totals) ?? 1) * 1.06])
       .nice()
-      .range([height, 0]);
+      .range([height, barTop]);
     const ay = g
       .append('g')
       .attr('class', 'axis axis-y')
       .call(
         d3
           .axisLeft(y)
-          .ticks(5)
+          .ticks(o.line ? 4 : 5)
           .tickSize(-width)
           .tickPadding(6)
           .tickFormat((d) => o.fmt(+d)),
@@ -268,6 +272,7 @@ export function stackedBars(container: HTMLElement, getOpts: () => StackOpts) {
     col
       .append('text')
       .attr('class', 'an-bval strong')
+      .attr('style', x.step() < 58 ? 'font-size:9.5px' : null)
       .attr('x', x.bandwidth() / 2)
       .attr('y', (ci) => y(totals[ci]) - 6)
       .attr('text-anchor', 'middle')
@@ -278,29 +283,31 @@ export function stackedBars(container: HTMLElement, getOpts: () => StackOpts) {
       .attr('x', x.bandwidth() / 2)
       .attr('y', height + 18)
       .attr('text-anchor', 'middle')
-      .text((ci) => o.cats[ci]);
+      .text((ci) => (o.catsShort && x.step() < 70 ? o.catsShort[ci] : o.cats[ci]));
     if (o.below) {
+      const tight = x.step() < 58;
       col
         .append('text')
         .attr('class', 'an-xsub')
         .attr('x', x.bandwidth() / 2)
         .attr('y', height + 34)
         .attr('text-anchor', 'middle')
-        .text((ci) => o.below!(ci));
+        .attr('style', tight ? 'font-size:8.5px' : null)
+        .text((ci) => (tight ? o.below!(ci).replace(/^\$/, '') : o.below!(ci)));
     }
 
     if (o.line) {
       const L = o.line;
       const y2 = d3
         .scaleLinear()
-        .domain([0, (d3.max(L.values) ?? 1) * 1.12])
+        .domain([0, d3.max(L.values) ?? 1])
         .nice()
-        .range([height, 0]);
+        .range([barTop - 26, 16]);
       const ax2 = g
         .append('g')
         .attr('class', 'axis axis-y2 no-grid')
         .attr('transform', `translate(${width},0)`)
-        .call(d3.axisRight(y2).ticks(5).tickSize(3).tickPadding(4));
+        .call(d3.axisRight(y2).ticks(3).tickSize(3).tickPadding(4));
       ax2.select('.domain').remove();
       ax2.selectAll('text').attr('style', `fill:${L.color}`);
       g.append('text')
@@ -330,6 +337,21 @@ export function stackedBars(container: HTMLElement, getOpts: () => StackOpts) {
         .attr('d', symbolPath('diamond', 52))
         .attr('transform', (v, i) => `translate(${cx(i)},${y2(v)})`)
         .attr('style', `fill:${L.color};stroke:var(--bg-elev);stroke-width:1.2`);
+      g.append('g')
+        .selectAll('text')
+        .data(L.values)
+        .join('text')
+        .attr('class', 'an-bval')
+        .attr('x', (_v, i) => cx(i))
+        .attr('y', (v) => y2(v) - 8)
+        .attr('text-anchor', 'middle')
+        .text((v) => L.fmt(v));
+      g.append('line')
+        .attr('class', 'an-group-rule')
+        .attr('x1', 0)
+        .attr('x2', width)
+        .attr('y1', barTop - 14)
+        .attr('y2', barTop - 14);
     }
 
     const html = (ci: number) => {
@@ -390,7 +412,7 @@ export function lineChart(container: HTMLElement, getOpts: () => LineOpts) {
     container,
     {
       height: () => getOpts().height ?? 230,
-      margin: { top: 18, right: 12, bottom: 40, left: 40 },
+      margin: { top: 26, right: 12, bottom: 40, left: 40 },
       label: getOpts().label,
     },
     (f) => draw(f),
@@ -432,7 +454,7 @@ export function lineChart(container: HTMLElement, getOpts: () => LineOpts) {
     g.append('text')
       .attr('class', 'axis-label')
       .attr('x', -36)
-      .attr('y', -6)
+      .attr('y', -13)
       .attr('style', o.yColor ? `fill:${o.yColor}` : null)
       .text(o.yLabel);
 
