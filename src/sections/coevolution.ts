@@ -121,8 +121,8 @@ export function mountCoevolution(el: HTMLElement): void {
     const splitX = firstII ? x(firstII.step_index)! - step / 2 : width;
     g.append('rect').attr('class', 'band band-1').attr('x', 0).attr('y', 0).attr('width', splitX).attr('height', height);
     g.append('rect').attr('class', 'band band-2').attr('x', splitX).attr('y', 0).attr('width', width - splitX).attr('height', height);
-    g.append('text').attr('class', 'band-label').attr('x', splitX / 2).attr('y', -10).attr('text-anchor', 'middle').text('I · Rapid hardening');
-    g.append('text').attr('class', 'band-label b2').attr('x', splitX + (width - splitX) / 2).attr('y', -10).attr('text-anchor', 'middle').text('II · Targeted refinement');
+    g.append('text').attr('class', 'band-label').attr('x', splitX / 2).attr('y', -10).attr('text-anchor', 'middle').text(width < 560 ? 'I · Rapid' : 'I · Rapid hardening');
+    g.append('text').attr('class', 'band-label b2').attr('x', splitX + (width - splitX) / 2).attr('y', -10).attr('text-anchor', 'middle').text(width < 560 ? 'II · Targeted' : 'II · Targeted refinement');
     g.append('line').attr('class', 'band-split').attr('x1', splitX).attr('x2', splitX).attr('y1', 0).attr('y2', height);
 
     axisLeft(g, y, width, 4);

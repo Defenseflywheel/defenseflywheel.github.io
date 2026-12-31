@@ -134,7 +134,7 @@ function heroWheel(): HTMLElement {
 }
 
 function kpi(opts: { label: string; from: number; to: number; unit?: string; note: string; href: string; tone: 'atk' | 'util' }) {
-  const toEl = h('span', { class: 'kpi-to num' }, '0.0');
+  const toEl = h('span', { class: 'kpi-to num' }, opts.to.toFixed(1));
   const card = h(
     'a',
     { class: `kpi kpi-${opts.tone}`, href: opts.href },
