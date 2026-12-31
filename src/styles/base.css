@@ -32,6 +32,15 @@
   --gold: #b45309;
   --gold-soft: #fbeedd;
 
+  --fam-none: #334155;
+  --fam-behavior: #7c3aed;
+  --fam-tool: #2563eb;
+  --fam-content: #be185d;
+  --fam-prompt: #5c7a18;
+  --pareto: #d9580c;
+  --pareto-soft: #fff2e6;
+  --pareto-ink: #9a3412;
+
   --stage1: rgba(29, 78, 216, 0.06);
   --stage2: rgba(180, 83, 9, 0.08);
 
@@ -70,6 +79,15 @@
   --base-strong: #9aa6b8;
   --gold: #f59e0b;
   --gold-soft: rgba(245, 158, 11, 0.12);
+
+  --fam-none: #cbd5e1;
+  --fam-behavior: #b794f4;
+  --fam-tool: #60a5fa;
+  --fam-content: #f472b6;
+  --fam-prompt: #a3cc52;
+  --pareto: #fb923c;
+  --pareto-soft: rgba(251, 146, 60, 0.16);
+  --pareto-ink: #fdba74;
 
   --stage1: rgba(142, 162, 255, 0.06);
   --stage2: rgba(245, 158, 11, 0.07);

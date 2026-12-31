@@ -5,7 +5,8 @@ import { figureCard, sectionHead, tt } from '../lib/section';
 import { crossAttack, crossModel, crossScenario, isOurs, OURS } from '../data';
 import { animateOnView, C, caption, chartBox, legend, signed, statStrip, v1 } from '../charts/analysis/common';
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
-import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
+import { scatter, type ScPt } from '../charts/analysis/scatter';
+import { buildFamilyLegend } from '../lib/pareto';
 import { heatmap } from '../charts/analysis/heatmap';
 import { buildOpenClawPanel } from './casestudies';
 
@@ -220,6 +221,8 @@ export function mountGeneralization(el: HTMLElement): void {
     ];
     let suite = 'transfer_avg';
     let ymet: 'bur' | 'aur' = 'bur';
+    let scale: 'linear' | 'sqrt' = 'linear';
+    const hiddenFamilies = new Set<string>();
     const m = (r: T3Row, k: string) => r[k] as M3;
     const none = T3.rows.find((r) => r.defense === 'No Defense')!;
     const ours = T3.rows.find((r) => isOurs(r.defense))!;
@@ -231,20 +234,22 @@ export function mountGeneralization(el: HTMLElement): void {
       ]),
     );
     const families = [...new Set(T3.rows.map((r) => r.family))];
-    const useFlags = () => suite === 'transfer_avg' && ymet === 'bur';
+    const useFlags = () => suite === 'transfer_avg' && ymet === 'bur' && hiddenFamilies.size === 0;
     const pts = (): ScPt[] =>
-      T3.rows.map((r) => ({
-        name: disp(r.defense),
-        family: r.family,
-        x: m(r, suite).asr,
-        y: m(r, suite)[ymet],
-        flag: useFlags() ? r.on_pareto_frontier_transfer_asr_bur : undefined,
-        ours: isOurs(r.defense),
-      }));
+      T3.rows
+        .filter((r) => !hiddenFamilies.has(r.family))
+        .map((r) => ({
+          name: disp(r.defense),
+          family: r.family,
+          x: m(r, suite).asr,
+          y: m(r, suite)[ymet],
+          flag: useFlags() ? r.on_pareto_frontier_transfer_asr_bur : undefined,
+          ours: isOurs(r.defense),
+        }));
     const box = chartBox();
     const fig = figureCard({
       title: `Banking-evolved harness on unseen suites (${T3.victim_model})`,
-      sub: 'Upper left is better.',
+      sub: 'Hover any defense for details; click a family pill to filter.',
       controls: [
         segmented<string>(
           'Suite',
@@ -267,15 +272,34 @@ export function mountGeneralization(el: HTMLElement): void {
             chart.update();
           },
         ),
+        segmented<'linear' | 'sqrt'>(
+          'ASR axis scale',
+          [
+            { value: 'linear', label: 'Linear' },
+            { value: 'sqrt', label: '√ zoom', title: 'Square-root scale spreads out the low-ASR region' },
+          ],
+          'linear',
+          (v) => {
+            scale = v;
+            chart.update();
+          },
+        ),
       ],
     });
-    fig.body.append(legend(familyLegend(families)), box);
+    const famLegend = buildFamilyLegend({
+      families,
+      hidden: hiddenFamilies,
+      onToggle: () => chart.update(),
+      onHover: (f) => chart.highlightFamily(f),
+    });
+    fig.body.append(famLegend, box);
     const chart = scatter(box, pts, () => ({
       label: `Scatter of ASR versus ${metricName[ymet]} per defense on ${suites.find((s) => s.key === suite)!.label}`,
       xLabel: 'ASR',
       yLabel: metricName[ymet],
       frontier: useFlags() ? 'flags' : 'computed',
       yMetric: ymet,
+      scale,
     }));
     animateOnView(box, chart);
     fig.body.append(

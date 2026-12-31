@@ -1392,32 +1392,6 @@ pre.patch .pl + .pl {
 .pareto-fig .figure-head {
   flex-direction: column;
 }
-.fam-legend {
-  margin-bottom: 8px;
-}
-.sym svg {
-  display: block;
-  overflow: visible;
-}
-.p-ours {
-  fill: var(--def);
-  stroke: var(--bg-elev);
-  stroke-width: 1.5;
-}
-.p-none {
-  fill: var(--bg-elev);
-  stroke: var(--ink);
-  stroke-width: 1.8;
-}
-.p-base {
-  fill: var(--base);
-  stroke: var(--bg-elev);
-  stroke-width: 1;
-}
-.pt:hover .p-base,
-.pt:focus .p-base {
-  fill: var(--base-strong);
-}
 .p-hit {
   fill: transparent;
 }
@@ -1436,7 +1410,7 @@ pre.patch .pl + .pl {
 }
 @media (max-width: 860px) {
   .pareto-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .pareto-readout {
@@ -1460,10 +1434,15 @@ pre.patch .pl + .pl {
   line-height: 1.2;
   margin-top: 2px;
 }
+.ro-fam-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 10px;
+}
 .ro-fam {
   font-size: 0.8rem;
   color: var(--ink-3);
-  margin-bottom: 10px;
 }
 .ro-metrics {
   display: grid;
