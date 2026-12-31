@@ -2,6 +2,10 @@
 // theme-aware via CSS custom properties (no redraw needed on theme toggle).
 import * as d3 from 'd3';
 
+// d3's package.json declares sideEffects:false, which can let the bundler drop
+// d3-transition's selection.prototype patch. Referencing an export keeps it.
+export const ensureTransition = d3.transition;
+
 export type Sel<T extends d3.BaseType = SVGSVGElement> = d3.Selection<T, unknown, null, undefined>;
 
 export interface Margin {
