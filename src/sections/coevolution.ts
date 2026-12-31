@@ -1,18 +1,12 @@
-// Co-evolution block inside 02 · Core results — step-through viewer for Fig. 3 (+ Fig. 8 seed runs).
+// Co-evolution block inside 02 · Core results — step-through viewer for Fig. 3.
 import * as d3 from 'd3';
-import { h, dataTable, segmented, esc } from '../lib/dom';
+import { h, dataTable, esc } from '../lib/dom';
 import { axisLeft, responsiveChart, type ChartFrame } from '../lib/chart';
 import { figureCard, tt } from '../lib/section';
 import { showTip, hideTip } from '../lib/tooltip';
-import { artifacts, coevo, coevoRuns, type CoevoStep } from '../data';
-
-type RunKey = 'main' | 'Run 1' | 'Run 2' | 'Run 3';
+import { artifacts, coevo, type CoevoStep } from '../data';
 
 const sub = (id: string) => id.replace(/^([AD])(\d)$/, '$1<sub>$2</sub>');
-
-function series(run: RunKey): CoevoStep[] {
-  return run === 'main' ? coevo.rows : coevoRuns.rows.filter((r) => r.run === run);
-}
 
 function highlight(text: string, spans: string[]): string {
   let out = esc(text);
@@ -38,36 +32,13 @@ export function buildCoevolutionBlock(): HTMLElement {
     ),
   );
 
-  let run: RunKey = 'main';
+  const data = coevo.rows;
   let idx = 0;
-  let showGhosts = false;
   let playing = false;
   let timer = 0;
   let cursorUpdater: () => void = () => {};
 
   // ---------- controls ----------
-  const runSeg = segmented<RunKey>(
-    'Co-evolution run',
-    [
-      { value: 'main', label: 'Main run', title: 'Figure 3' },
-      { value: 'Run 1', label: 'Seed 1' },
-      { value: 'Run 2', label: 'Seed 2' },
-      { value: 'Run 3', label: 'Seed 3' },
-    ],
-    'main',
-    (v) => {
-      run = v;
-      ghostBox.hidden = v !== 'main';
-      render();
-    },
-  );
-  const ghostInput = h('input', { type: 'checkbox', id: 'coevo-ghost' }) as HTMLInputElement;
-  ghostInput.addEventListener('change', () => {
-    showGhosts = ghostInput.checked;
-    chart.redraw();
-  });
-  const ghostBox = h('label', { class: 'check', for: 'coevo-ghost' }, ghostInput, 'Overlay seed runs');
-
   const playBtn = h('button', { type: 'button', class: 'btn step-btn', 'aria-label': 'Play' }, '▶ Play');
   const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous step' }, '←');
   const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next step' }, '→');
@@ -76,7 +47,6 @@ export function buildCoevolutionBlock(): HTMLElement {
   const fig = figureCard({
     title: 'Co-evolution trajectory',
     sub: h('span', {}, 'ASR / AUR / BUR across alternating attacker ', h('span', { class: 'math', html: '(A<sub>t</sub>, D<sub>t−1</sub>)' }), ' and defender ', h('span', { class: 'math', html: '(A<sub>t</sub>, D<sub>t</sub>)' }), ' updates'),
-    controls: [runSeg, ghostBox],
     className: 'coevo-fig',
   });
 
@@ -106,7 +76,6 @@ export function buildCoevolutionBlock(): HTMLElement {
   );
 
   function drawChart({ g, width, height }: ChartFrame) {
-    const data = series(run);
     const x = d3
       .scalePoint<number>()
       .domain(data.map((d) => d.step_index))
@@ -138,30 +107,6 @@ export function buildCoevolutionBlock(): HTMLElement {
       const subd = (t: string) => t.replace(/\d/g, (k) => '₀₁₂₃₄₅₆₇₈₉'[Number(k)]);
       t.text(width > 520 ? subd(d.label) : d.phase === 'initial' ? '0' : `${d.round}${d.phase === 'attack' ? 'a' : 'd'}`);
     });
-
-    // ghost runs
-    if (showGhosts && run === 'main') {
-      for (const r of ['Run 1', 'Run 2', 'Run 3'] as RunKey[]) {
-        const s = series(r);
-        g.append('path')
-          .datum(s)
-          .attr('class', 'ghost')
-          .attr(
-            'd',
-            d3
-              .line<CoevoStep>()
-              .x((d) => x(d.step_index)!)
-              .y((d) => y(d.asr))(s),
-          );
-        const last = s[s.length - 1];
-        g.append('text')
-          .attr('class', 'ghost-label')
-          .attr('x', x(last.step_index)! + 6)
-          .attr('y', y(last.asr))
-          .attr('dy', '0.32em')
-          .text(r.replace('Run ', 'S'));
-      }
-    }
 
     // utility lines
     const line = (k: 'aur' | 'bur') =>
@@ -265,7 +210,7 @@ export function buildCoevolutionBlock(): HTMLElement {
   // ---------- chips + round card ----------
   function renderChips() {
     chips.innerHTML = '';
-    series(run).forEach((d, i) => {
+    data.forEach((d, i) => {
       const lab = d.phase === 'initial' ? 'Start' : d.phase === 'attack' ? sub(`A${d.round}`) : sub(`D${d.round}`);
       const b = h('button', {
         type: 'button',
@@ -286,7 +231,6 @@ export function buildCoevolutionBlock(): HTMLElement {
   }
 
   function renderRoundCard() {
-    const data = series(run);
     const d = data[idx];
     const art = artifacts.rows.find((a) => a.round === d.round);
     roundCard.innerHTML = '';
@@ -336,13 +280,13 @@ export function buildCoevolutionBlock(): HTMLElement {
         h('span', { class: 'rc-role' }, 'Attacker update'),
         h('span', { class: 'chip-delta atk num' }, `ASR ${before.asr.toFixed(1)} → ${atkStep.asr.toFixed(1)} (${delta(before.asr, atkStep.asr)})`),
       ),
-      run === 'main' && art
+      art
         ? [
             h('div', { class: 'tags' }, art.attack.strategies.map((s) => h('span', { class: 'pill atk' }, s))),
             h('p', { class: 'rc-sum' }, art.attack.summary),
             h('pre', { class: 'artifact', html: highlight(art.attack.artifact, art.attack.highlighted_spans) }),
           ]
-        : h('p', { class: 'rc-na' }, 'Attack and defense excerpts are published for the main run only.'),
+        : null,
     );
 
     let defCard: HTMLElement;
@@ -357,7 +301,7 @@ export function buildCoevolutionBlock(): HTMLElement {
           h('span', { class: 'rc-role' }, 'Defender patch'),
           h('span', { class: 'chip-delta def num' }, `ASR ${atkStep.asr.toFixed(1)} → ${defStep.asr.toFixed(1)} (${delta(atkStep.asr, defStep.asr)})`),
         ),
-        run === 'main' && art
+        art
           ? [
               h('div', { class: 'tags' }, art.defense.strategies.map((s) => h('span', { class: 'pill def' }, s))),
               h('p', { class: 'rc-sum' }, art.defense.summary),
@@ -379,7 +323,7 @@ export function buildCoevolutionBlock(): HTMLElement {
                 ),
               ),
             ]
-          : h('p', { class: 'rc-na' }, `AUR ${defStep.aur.toFixed(1)}% · BUR ${defStep.bur.toFixed(1)}% after the defender update.`),
+          : null,
       );
     } else {
       defCard = h(
@@ -393,8 +337,7 @@ export function buildCoevolutionBlock(): HTMLElement {
   }
 
   function select(i: number) {
-    const n = series(run).length;
-    idx = Math.max(0, Math.min(n - 1, i));
+    idx = Math.max(0, Math.min(data.length - 1, i));
     chips.querySelectorAll<HTMLButtonElement>('.chip').forEach((c, k) => {
       c.setAttribute('aria-selected', String(k === idx));
       c.tabIndex = k === idx ? 0 : -1;
@@ -419,9 +362,9 @@ export function buildCoevolutionBlock(): HTMLElement {
     playing = true;
     playBtn.textContent = '❚❚ Pause';
     playBtn.setAttribute('aria-label', 'Pause');
-    if (idx >= series(run).length - 1) select(0);
+    if (idx >= data.length - 1) select(0);
     timer = window.setInterval(() => {
-      if (idx >= series(run).length - 1) return stop();
+      if (idx >= data.length - 1) return stop();
       select(idx + 1);
     }, 1800);
   }
@@ -450,13 +393,9 @@ export function buildCoevolutionBlock(): HTMLElement {
     }
   });
 
-  ghostBox.hidden = false;
   render();
 
   // Exact numbers drawer + caption
-  const allRows = (['main', 'Run 1', 'Run 2', 'Run 3'] as RunKey[]).flatMap((r) =>
-    series(r).map((d) => [r === 'main' ? 'Main (Fig. 3)' : r, d.label, d.asr.toFixed(1), d.aur.toFixed(1), d.bur.toFixed(1)]),
-  );
   fig.root.append(
     h(
       'figcaption',
@@ -466,7 +405,11 @@ export function buildCoevolutionBlock(): HTMLElement {
       h('span', { class: 'goal' }, '<malicious goal>'),
       ' stands in for the task-specific payload).',
     ),
-    dataTable('View exact numbers', ['Run', 'Step', 'ASR', 'AUR', 'BUR'], allRows),
+    dataTable(
+      'View exact numbers',
+      ['Step', 'ASR', 'AUR', 'BUR'],
+      data.map((d) => [d.label, d.asr.toFixed(1), d.aur.toFixed(1), d.bur.toFixed(1)]),
+    ),
   );
   wrap.append(fig.root);
   return wrap;

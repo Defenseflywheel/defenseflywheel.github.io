@@ -3,7 +3,6 @@
 import table01 from '../content/data/table01_main_banking.json';
 import fig03 from '../content/data/fig03_coevolution_main.json';
 import fig03art from '../content/data/fig03_coevolution_artifacts.json';
-import fig08 from '../content/data/fig08_supplementary_coevolution_runs.json';
 import table02 from '../content/data/table02_cross_attack.json';
 import table03 from '../content/data/table03_table12_cross_scenario.json';
 import table04 from '../content/data/table04_fig09_cross_model.json';
@@ -58,7 +57,6 @@ export interface CoevoStep {
   bur: number;
 }
 export const coevo = fig03 as unknown as { caption: string; rows: CoevoStep[] };
-export const coevoRuns = fig08 as unknown as { caption: string; rows: (CoevoStep & { run: string })[] };
 
 export interface Artifact {
   round: number;
