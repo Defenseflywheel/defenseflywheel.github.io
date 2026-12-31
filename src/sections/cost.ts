@@ -88,7 +88,7 @@ function buildEvolution(wrap: HTMLElement) {
   const box = chartBox();
   const fig = figureCard({
     title: 'Evolution-time cost per round',
-    sub: `Per-round cost grows from ${usd(first.total_usd)} in round ${first.round} to ${usd(last.total_usd)} in round ${last.round} as attacks and defenses become more elaborate.`,
+    sub: `Per-round cost grows from ${usd(first.total_usd)} in round ${first.round} to ${usd(last.total_usd)} in round ${last.round} as both attack and defense search become more difficult.`,
   });
   fig.body.append(legend(leg), box);
   const ch = stackedBars(box, () => ({
@@ -100,6 +100,8 @@ function buildEvolution(wrap: HTMLElement) {
     totalLabel: (ci) => `$${rounds[ci].bar_label.toFixed(1)}`,
     yLabel: 'USD',
     fmt: (v) => `$${+v.toFixed(3)}`,
+    tipFmt: (v) => `$${v.toFixed(3)}`,
+    tipTotal: (ci) => usd(rounds[ci].total_usd, 3),
     height: 300,
   }));
   animateOnView(box, ch);
@@ -122,7 +124,7 @@ function buildEvolution(wrap: HTMLElement) {
       'View exact numbers (Fig. 6a, per round)',
       ['Round', ...parts.map((p) => p.label), 'Total (USD)'],
       rounds.map((r) => [`Round ${r.round}`, ...parts.map((p) => r[p.key].toFixed(3)), r.total_usd.toFixed(3)]),
-      { source: 'Per-round breakdown recovered from the bar heights of Figure 6(a); column sums match Table 6.' },
+      { source: 'Per-round breakdown recovered from the bar heights of Figure 6(a); column sums match Table 6 to within $0.001.' },
     ),
   );
   wrap.append(fig.root);
@@ -181,6 +183,7 @@ function buildDeployment(wrap: HTMLElement) {
     below: (ci) => usd(rows[ci].ref_cost_usd_per_1k_tasks),
     yLabel: 'k tokens / task',
     fmt: (v) => `${+v.toFixed(3)}`,
+    tipFmt: (v) => `${v.toFixed(3)}k`,
     height: 320,
     line: {
       label: 'System-prompt tokens',
@@ -199,13 +202,13 @@ function buildDeployment(wrap: HTMLElement) {
       'View exact numbers (Table 7 + Fig. 6b)',
       [
         'Snapshot',
-        'System prompt (tok)',
-        'Input (k tok/task)',
-        'Output (tok/task)',
-        'Model turns',
-        'Median time (s)',
-        'Ref. cost (USD/1k tasks)',
-        'System msgs (k)',
+        'Sys. prompt (tok)',
+        'Input (k tok)',
+        'Output (tok)',
+        'Turns',
+        'Median (s)',
+        'Ref. cost ($/1k)',
+        'Sys. msgs (k)',
         'Other conv. (k)',
         'Tool schema (k)',
       ],

@@ -258,7 +258,7 @@ export function mountHero(el: HTMLElement): void {
         'li',
         {},
         h('strong', {}, 'Static defenses fall behind. '),
-        'Agent defenses are usually designed against known attacks and patched by hand after failures, while automated red-teaming keeps producing new attacks faster than experts can respond.',
+        'Agent defenses are usually designed against known attacks and patched by hand after failures, while automated red-teaming rapidly generates new attacks that can outpace experts’ ability to respond.',
       ),
       h(
         'li',

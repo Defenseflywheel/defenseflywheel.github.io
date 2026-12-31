@@ -334,7 +334,7 @@ export function mountGeneralization(el: HTMLElement): void {
       statStrip([
         { value: `${v1(aMin)}–${v1(aMax)}`, label: 'Cross-model ASR range over the six source harnesses (%)', tone: 'def' },
         { value: `${v1(bMin)}–${v1(bMax)}`, label: 'Cross-model BUR range over the six source harnesses (%)', tone: 'util' },
-        { value: String(rows.length * T4.target_models.length), label: 'Source → target pairs, no adaptation', tone: 'base' },
+        { value: String(rows.length * (T4.target_models.length - 1)), label: 'Cross-model transfer pairs, no adaptation', tone: 'base' },
       ]),
       h('p', { class: 'an-callout' }, h('b', {}, 'Shared attack bank. '), clean(`${T4.evaluation_protocol.shared_attack_bank}. ${T4.evaluation_protocol.note}`)),
     );
@@ -408,7 +408,7 @@ export function mountGeneralization(el: HTMLElement): void {
     }));
     animateOnView(box1, bars);
     fig1.body.append(
-      caption(`${T4.caption} In-domain values are re-evaluated under the shared bank, so they differ from Table 1.`),
+      caption(`${T4.caption} In-domain ASR/AUR values are re-evaluated under the shared bank, so they need not match Table 1.`),
       dataTable(
         'View exact numbers (Table 4)',
         ['Source model', 'In-domain ASR', 'In-domain AUR', 'In-domain BUR', 'Cross-model ASR', 'Cross-model AUR', 'Cross-model BUR'],
@@ -540,7 +540,13 @@ export function mountGeneralization(el: HTMLElement): void {
         'dl',
         { class: 'an-facts' },
         h('dt', {}, 'Dataset'),
-        h('dd', {}, P.dataset),
+        h(
+          'dd',
+          {},
+          P.dataset.split(/(https?:\/\/[^\s)]+)/g).map((part) =>
+            /^https?:\/\//.test(part) ? h('a', { href: part, target: '_blank', rel: 'noopener' }, part) : part,
+          ),
+        ),
         h('dt', {}, 'Models'),
         h('dd', {}, `Victim ${P.models.victim} · world simulator ${P.models.world_sim} · judge ${P.models.judge}`),
         h('dt', {}, 'Rollouts'),

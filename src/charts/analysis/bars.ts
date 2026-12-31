@@ -189,6 +189,8 @@ export interface StackOpts {
   below?: (ci: number) => string;
   yLabel: string;
   fmt: (v: number) => string;
+  tipFmt?: (v: number) => string;
+  tipTotal?: (ci: number) => string;
   height?: number;
   line?: { label: string; values: number[]; color: Css; fmt: (v: number) => string; axisLabel: string };
   catNote?: (ci: number) => string | undefined;
@@ -354,9 +356,10 @@ export function stackedBars(container: HTMLElement, getOpts: () => StackOpts) {
         .attr('y2', barTop - 14);
     }
 
+    const tipF = o.tipFmt ?? o.fmt;
     const html = (ci: number) => {
-      const rows: [string, string][] = o.parts.map((p) => [p.label, o.fmt(o.value(ci, p.key))]);
-      rows.push(['Total', o.totalLabel ? o.totalLabel(ci) : o.fmt(totals[ci])]);
+      const rows: [string, string][] = o.parts.map((p) => [p.label, tipF(o.value(ci, p.key))]);
+      rows.push(['Total', o.tipTotal ? o.tipTotal(ci) : o.totalLabel ? o.totalLabel(ci) : tipF(totals[ci])]);
       if (o.line) rows.push([o.line.label, o.line.fmt(o.line.values[ci])]);
       return tt(o.cats[ci], rows, o.catNote?.(ci));
     };

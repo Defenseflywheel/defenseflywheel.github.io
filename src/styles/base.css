@@ -40,7 +40,7 @@
   --radius-sm: 6px;
 
   --col-body: min(68ch, 100%);
-  --col-page: min(1080px, 100%);
+  --col-page: min(1240px, 100%);
   --col-wide: min(1240px, 100%);
   --gutter: clamp(16px, 4vw, 40px);
 

@@ -4,15 +4,28 @@
 .an-tabbar {
   display: flex;
   justify-content: flex-start;
-  margin: -8px 0 20px;
+  margin: -10px 0 18px;
+  padding: 10px 0 12px;
   position: sticky;
-  top: 64px;
+  top: 56px;
   z-index: 5;
+  background: var(--bg-tint);
+  border-bottom: 1px solid var(--line);
 }
 .an-tabs {
   box-shadow: var(--shadow);
-  background: color-mix(in srgb, var(--bg-inset) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--bg-inset);
+}
+@media (max-width: 860px) {
+  .an-tabbar {
+    position: static;
+    margin: 0 0 16px;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .an-tabs {
+    box-shadow: none;
+  }
 }
 .an-tabs .seg-btn {
   font-size: 0.86rem;

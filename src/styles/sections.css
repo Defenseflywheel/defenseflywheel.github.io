@@ -33,7 +33,7 @@
   margin-bottom: 18px;
 }
 .hero-title {
-  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  font-size: clamp(2.35rem, 8.5vw, 5.2rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   margin: 0 0 12px;
@@ -1485,15 +1485,53 @@ pre.patch .pl + .pl {
   grid-template-columns: minmax(110px, 0.8fr) repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-@media (max-width: 600px) {
+.pos-colh,
+.pos-rowh,
+.pos-cell {
+  min-width: 0;
+}
+.pos-colh b,
+.pos-rowh b,
+.pos-title {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+@media (max-width: 640px) {
   .pos-grid {
-    grid-template-columns: 82px repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
   }
+  .pos-corner,
   .pos-colh span,
-  .pos-rowh span,
   .pos-count {
     display: none !important;
+  }
+  .pos-colh {
+    padding: 4px 4px;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .pos-rowh {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 2px 8px;
+    padding: 12px 2px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8rem;
+  }
+  .pos-rowh span {
+    font-size: 0.72rem;
+  }
+  .pos-cell {
+    min-height: 68px;
+    padding: 8px 6px;
+  }
+  .pos-title {
+    font-size: 0.69rem;
+    line-height: 1.28;
   }
 }
 .pos-corner {

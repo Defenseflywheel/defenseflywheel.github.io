@@ -161,7 +161,8 @@ main {
   margin-bottom: 36px;
 }
 .section-head h2 {
-  max-width: 24ch;
+  max-width: 28ch;
+  text-wrap: balance;
 }
 .claim {
   font-family: var(--font-serif);
@@ -593,6 +594,11 @@ button.legend-item[aria-pressed='false'] {
 .pt-label.ours {
   fill: var(--def);
   font-weight: 700;
+}
+.pt-leader {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  pointer-events: none;
 }
 .dim {
   opacity: 0.18;

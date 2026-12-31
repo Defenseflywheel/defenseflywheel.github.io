@@ -27,41 +27,92 @@ interface LabelIn {
   text: string;
   ours: boolean;
 }
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+function overlapArea(a: Box, b: Box, pad = 0): number {
+  const ox = Math.min(a.x1 + pad, b.x1 + pad) - Math.max(a.x0 - pad, b.x0 - pad);
+  const oy = Math.min(a.y1 + pad, b.y1 + pad) - Math.max(a.y0 - pad, b.y0 - pad);
+  return ox > 0 && oy > 0 ? ox * oy : 0;
+}
 function placeLabels(items: LabelIn[], width: number, height: number) {
-  const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  const placed: Box[] = [{ x0: 0, y0: 0, x1: 74, y1: 22 }]; // reserve "← better" label
   const cands: [number, number, 'start' | 'end' | 'middle'][] = [
-    [10, 4, 'start'],
-    [-10, 4, 'end'],
-    [8, -9, 'start'],
-    [8, 16, 'start'],
-    [-8, -9, 'end'],
-    [-8, 16, 'end'],
-    [0, -13, 'middle'],
-    [0, 21, 'middle'],
+    [12, 4, 'start'],
+    [-12, 4, 'end'],
+    [10, -11, 'start'],
+    [10, 18, 'start'],
+    [-10, -11, 'end'],
+    [-10, 18, 'end'],
+    [0, -15, 'middle'],
+    [0, 23, 'middle'],
+    [18, -20, 'start'],
+    [18, 27, 'start'],
+    [22, 16, 'start'],
+    [28, 12, 'start'],
+    [14, 34, 'start'],
+    [14, -28, 'start'],
+    [-18, -20, 'end'],
+    [-18, 27, 'end'],
+    [24, 4, 'start'],
+    [-24, 4, 'end'],
+    [0, -29, 'middle'],
+    [0, 36, 'middle'],
+    [28, -28, 'start'],
+    [28, 35, 'start'],
+    [34, 30, 'start'],
+    [26, -34, 'start'],
+    [-28, -28, 'end'],
+    [-28, 35, 'end'],
+    [40, -12, 'start'],
+    [40, 20, 'start'],
+    [46, 8, 'start'],
+    [46, 26, 'start'],
+    [-40, -12, 'end'],
+    [-40, 20, 'end'],
+    [0, -44, 'middle'],
+    [0, 50, 'middle'],
   ];
-  const order = [...items].sort((a, b) => Number(b.ours) - Number(a.ours));
-  const out: (LabelIn & { lx: number; ly: number; anchor: 'start' | 'end' | 'middle' })[] = [];
+  const order = [...items].sort((a, b) => Number(b.ours) - Number(a.ours) || a.py - b.py);
+  const out: (LabelIn & { lx: number; ly: number; anchor: 'start' | 'end' | 'middle'; leader: boolean; box: Box })[] = [];
   for (const it of order) {
-    const w = it.text.length * (it.ours ? 7 : 6.1) + 4;
+    const w = it.text.length * (it.ours ? 7.6 : 6.8) + 8;
     let best: (typeof out)[number] | null = null;
-    for (const [dx, dy, anchor] of cands) {
+    let bestScore = Infinity;
+    for (let ci = 0; ci < cands.length; ci++) {
+      const [dx, dy, anchor] = cands[ci];
       const lx = it.px + dx;
       const ly = it.py + dy;
       const x0 = anchor === 'start' ? lx : anchor === 'end' ? lx - w : lx - w / 2;
-      const box = { x0, y0: ly - 10, x1: x0 + w, y1: ly + 2 };
-      if (box.x0 < -4 || box.x1 > width + 4 || box.y0 < 0 || box.y1 > height) continue;
-      const hitsLabel = placed.some((b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1));
-      const hitsPoint = items.some((o) => o.px > box.x0 - 6 && o.px < box.x1 + 6 && o.py > box.y0 - 6 && o.py < box.y1 + 6);
-      if (!hitsLabel && !hitsPoint) {
-        best = { ...it, lx, ly, anchor };
-        placed.push(box);
-        break;
+      const box: Box = { x0, y0: ly - 11, x1: x0 + w, y1: ly + 3 };
+      let score = Math.hypot(dx, dy) * 0.35 + ci * 0.25;
+      if (box.x0 < 2) score += 10000 + (2 - box.x0) * 50;
+      if (box.x1 > width - 2) score += 10000 + (box.x1 - (width - 2)) * 50;
+      if (box.y0 < 2) score += 10000 + (2 - box.y0) * 50;
+      if (box.y1 > height - 2) score += 10000 + (box.y1 - (height - 2)) * 50;
+      for (const b of placed) {
+        const oa = overlapArea(box, b, 2);
+        if (oa > 0) score += 500 + oa * 5;
       }
+      for (const o of items) {
+        const pr = o.ours ? 11 : 7;
+        const pb: Box = { x0: o.px - pr, y0: o.py - pr, x1: o.px + pr, y1: o.py + pr };
+        const oa = overlapArea(box, pb, 2);
+        if (oa > 0) score += 350 + oa * 5;
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        best = { ...it, lx, ly, anchor, leader: Math.hypot(dx, dy) > 21, box };
+      }
+      if (score < 12) break; // clean close slot found
     }
-    if (!best) {
-      best = { ...it, lx: it.px + 10, ly: it.py + 4, anchor: 'start' };
+    if (best) {
+      placed.push(best.box);
+      out.push(best);
     }
-    out.push(best);
   }
   return out;
 }
@@ -228,6 +279,15 @@ export function mountResults(el: HTMLElement): void {
         .attr('class', (d) => (d.r.defense === OURS ? 'p-ours' : d.r.family === 'No Defense' ? 'p-none' : 'p-base'));
       nodes.append('circle').attr('r', 14).attr('class', 'p-hit');
 
+      g.selectAll('line.pt-leader')
+        .data(labels.filter((d) => d.leader))
+        .join('line')
+        .attr('class', 'pt-leader')
+        .attr('x1', (d) => d.px)
+        .attr('y1', (d) => d.py)
+        .attr('x2', (d) => Math.max(d.box.x0, Math.min(d.box.x1, d.px)))
+        .attr('y2', (d) => Math.max(d.box.y0, Math.min(d.box.y1, d.py)));
+
       g.selectAll('text.pt-label')
         .data(labels)
         .join('text')
@@ -243,6 +303,7 @@ export function mountResults(el: HTMLElement): void {
         guides.selectAll('*').remove();
         nodes.classed('dim', (n) => !!d && n !== d);
         g.selectAll<SVGTextElement, (typeof labels)[number]>('text.pt-label').classed('dim', (n) => !!d && n.p !== d);
+        g.selectAll<SVGLineElement, (typeof labels)[number]>('line.pt-leader').classed('dim', (n) => !!d && n.p !== d);
         syncTable();
         if (!d) {
           hideTip();
