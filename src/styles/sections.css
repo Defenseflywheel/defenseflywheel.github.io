@@ -1633,39 +1633,7 @@ pre.patch .pl + .pl {
   color: var(--ink-2);
 }
 
-/* ---------- cite + compact ethics ---------- */
-.ethics-box {
-  margin-top: 20px;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-elev);
-}
-.ethics-box > p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--ink-2);
-  line-height: 1.55;
-}
-.ethics-box > p strong {
-  color: var(--ink);
-}
-.ethics-full h4 {
-  font-family: var(--font-sans);
-  font-size: 0.84rem;
-  font-weight: 650;
-  margin: 12px 0 4px;
-  color: var(--ink);
-}
-.ethics-full h4:first-child {
-  margin-top: 2px;
-}
-.ethics-full p {
-  font-size: 0.84rem;
-  color: var(--ink-2);
-  margin: 0 0 8px;
-  line-height: 1.55;
-}
+/* ---------- cite ---------- */
 .bib-card {
   background: var(--bg-elev);
   border: 1px solid var(--line);

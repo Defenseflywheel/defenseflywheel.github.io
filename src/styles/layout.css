@@ -443,43 +443,7 @@ button.legend-item[aria-pressed='false'] {
   font-size: 0.75rem;
 }
 
-/* ---------- drawer & data tables ---------- */
-.drawer {
-  margin-top: 12px;
-  border-top: 1px dashed var(--line);
-  padding-top: 8px;
-}
-.drawer summary {
-  cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-3);
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.drawer summary::-webkit-details-marker {
-  display: none;
-}
-.drawer summary::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
-}
-.drawer[open] summary::before {
-  transform: rotate(45deg);
-}
-.drawer summary:hover {
-  color: var(--ink);
-}
-.drawer-body {
-  margin-top: 10px;
-}
+/* ---------- deep-dive & tables ---------- */
 .deep-dive {
   margin-top: 16px;
   border: 1px solid var(--line);
