@@ -582,21 +582,32 @@ pre.ex.def {
 .mg[data-id='dag'].on {
   opacity: 1;
 }
-.mn rect {
+.mg[data-id^='n-'] {
+  opacity: 1;
+}
+.mn-bg {
+  fill: var(--bg);
+}
+.mn-box {
   fill: var(--bg-elev);
   stroke: var(--line-strong);
   stroke-width: 1.5;
 }
-.mn-atk rect {
+.mn-atk .mn-box {
   stroke: var(--atk);
 }
-.mn-def rect {
+.mn-def .mn-box {
   stroke: var(--def);
 }
-.mg.on .mn-atk rect {
+.mg[data-id^='n-']:not(.on) .mn-box,
+.mg[data-id^='n-']:not(.on) text {
+  opacity: 0.22;
+  transition: opacity 0.45s;
+}
+.mg.on .mn-atk .mn-box {
   fill: var(--atk-soft);
 }
-.mg.on .mn-def rect {
+.mg.on .mn-def .mn-box {
   fill: var(--def-soft);
 }
 .mn-t {
@@ -720,14 +731,19 @@ pre.ex.def {
 
 @media (max-width: 900px) {
   .scrolly {
-    grid-template-columns: 1fr;
+    display: block;
   }
-  .scrolly-sticky {
+  .scrolly-stage {
+    position: sticky;
     top: 56px;
-    background: var(--bg);
     z-index: 5;
+    height: auto;
+    background: var(--bg);
     padding: 6px 0;
     border-bottom: 1px solid var(--line);
+  }
+  .scrolly-sticky {
+    position: static;
   }
   .method-svg {
     max-height: 40vh;

@@ -240,7 +240,8 @@ function diagram(): SVGSVGElement {
     const w = 132;
     const hgt = 46;
     return `<g class="mn mn-${tone}" data-id="${id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
-      <rect x="${-w / 2}" y="${-hgt / 2}" width="${w}" height="${hgt}" rx="10"/>
+      <rect class="mn-bg" x="${-w / 2}" y="${-hgt / 2}" width="${w}" height="${hgt}" rx="10"/>
+      <rect class="mn-box" x="${-w / 2}" y="${-hgt / 2}" width="${w}" height="${hgt}" rx="10"/>
       <text class="mn-t" y="-3">${label}</text><text class="mn-s" y="13">${sub}</text></g>`;
   };
   const [px, py] = pos(181, R);
@@ -254,13 +255,13 @@ function diagram(): SVGSVGElement {
   );
   svg.innerHTML = `
   <defs>
-    <marker id="ah-atk" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--atk)"/></marker>
-    <marker id="ah-def" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--def)"/></marker>
+    <marker id="ah-atk" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--atk)"/></marker>
+    <marker id="ah-def" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--def)"/></marker>
   </defs>
   <circle cx="${c}" cy="${c}" r="${R}" class="m-track"/>
-  <g class="mg" data-id="arc-atk"><path d="${arc(c, c, R, deg(100), deg(262))}" class="m-arc" style="stroke:var(--atk)" marker-end="url(#ah-atk)"/>
+  <g class="mg" data-id="arc-atk"><path d="${arc(c, c, R, deg(110), deg(249))}" class="m-arc" style="stroke:var(--atk)" marker-end="url(#ah-atk)"/>
     <text class="m-phase" x="6" y="22" text-anchor="start" style="fill:var(--atk)">I · ATTACK EVOLUTION</text></g>
-  <g class="mg" data-id="arc-def"><path d="${arc(c, c, R, deg(280), deg(442))}" class="m-arc" style="stroke:var(--def)" marker-end="url(#ah-def)"/>
+  <g class="mg" data-id="arc-def"><path d="${arc(c, c, R, deg(291), deg(429))}" class="m-arc" style="stroke:var(--def)" marker-end="url(#ah-def)"/>
     <text class="m-phase" x="${S - 6}" y="22" text-anchor="end" style="fill:var(--def)">II · DEFENSE EVOLUTION</text></g>
   <g class="mg spin-g" data-id="spin"><circle cx="${c}" cy="${c}" r="${R}" class="m-spin"/></g>
 
