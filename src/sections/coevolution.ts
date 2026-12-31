@@ -33,13 +33,18 @@ export function buildCoevolutionBlock(): HTMLElement {
   );
 
   const data = coevo.rows;
+  const AUTOPLAY_MS = 2400;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let idx = 0;
-  let playing = false;
+  let wantPlay = !reduced;
+  let inView = false;
+  let hovering = false;
+  let focused = false;
   let timer = 0;
   let cursorUpdater: () => void = () => {};
 
   // ---------- controls ----------
-  const playBtn = h('button', { type: 'button', class: 'btn step-btn', 'aria-label': 'Play' }, '▶ Play');
+  const playBtn = h('button', { type: 'button', class: 'btn step-btn', 'aria-label': 'Pause', 'aria-pressed': String(wantPlay) }, wantPlay ? '❚❚ Pause' : '▶ Play');
   const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous step' }, '←');
   const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next step' }, '→');
   const chips = h('div', { class: 'chips', role: 'tablist', 'aria-label': 'Co-evolution steps' });
@@ -245,9 +250,7 @@ export function buildCoevolutionBlock(): HTMLElement {
           h(
             'p',
             {},
-            `The undefended agent faces the initial attack population: ASR ${d.asr.toFixed(1)}%, AUR ${d.aur.toFixed(1)}%, BUR ${d.bur.toFixed(1)}%. Press `,
-            h('b', {}, 'Play'),
-            ' or use ← → to step through the rounds.',
+            `The undefended agent faces the initial attack population: ASR ${d.asr.toFixed(1)}%, AUR ${d.aur.toFixed(1)}%, BUR ${d.bur.toFixed(1)}%. Auto-advancing through rounds — hover to pause, or click any step / ← → to inspect.`,
           ),
         ),
       );
@@ -352,23 +355,34 @@ export function buildCoevolutionBlock(): HTMLElement {
     select(idx);
   }
 
+  const isTicking = () => wantPlay && inView && !hovering && !focused && !document.hidden;
+
+  function scheduleTick() {
+    window.clearTimeout(timer);
+    playBtn.textContent = wantPlay ? '❚❚ Pause' : '▶ Play';
+    playBtn.setAttribute('aria-label', wantPlay ? 'Pause autoplay' : 'Play autoplay');
+    playBtn.setAttribute('aria-pressed', String(wantPlay));
+    if (isTicking()) {
+      timer = window.setTimeout(() => {
+        select((idx + 1) % data.length);
+        scheduleTick();
+      }, AUTOPLAY_MS);
+    }
+  }
+
   function stop() {
-    playing = false;
-    window.clearInterval(timer);
-    playBtn.textContent = '▶ Play';
-    playBtn.setAttribute('aria-label', 'Play');
+    wantPlay = false;
+    scheduleTick();
   }
-  function play() {
-    playing = true;
-    playBtn.textContent = '❚❚ Pause';
-    playBtn.setAttribute('aria-label', 'Pause');
-    if (idx >= data.length - 1) select(0);
-    timer = window.setInterval(() => {
-      if (idx >= data.length - 1) return stop();
-      select(idx + 1);
-    }, 1800);
-  }
-  playBtn.addEventListener('click', () => (playing ? stop() : play()));
+
+  playBtn.addEventListener('click', () => {
+    wantPlay = !wantPlay;
+    if (wantPlay) {
+      hovering = false;
+      focused = false;
+    }
+    scheduleTick();
+  });
   prevBtn.addEventListener('click', () => {
     stop();
     select(idx - 1);
@@ -392,8 +406,37 @@ export function buildCoevolutionBlock(): HTMLElement {
       (chips.children[idx] as HTMLElement)?.focus();
     }
   });
+  fig.root.addEventListener('pointerenter', () => {
+    hovering = true;
+    scheduleTick();
+  });
+  fig.root.addEventListener('pointerleave', () => {
+    hovering = false;
+    scheduleTick();
+  });
+  fig.root.addEventListener('focusin', () => {
+    focused = true;
+    scheduleTick();
+  });
+  fig.root.addEventListener('focusout', (e) => {
+    if (!fig.root.contains(e.relatedTarget as Node | null)) {
+      focused = false;
+      scheduleTick();
+    }
+  });
+  document.addEventListener('visibilitychange', () => scheduleTick());
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      inView = entries.some((e) => e.isIntersecting);
+      scheduleTick();
+    },
+    { threshold: 0.2 },
+  );
+  io.observe(fig.root);
 
   render();
+  scheduleTick();
 
   // Exact numbers drawer + caption
   fig.root.append(
