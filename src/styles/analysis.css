@@ -249,17 +249,6 @@
   border: 1.3px dashed var(--ink-3);
 }
 
-/* CI strip */
-.an-ci {
-  max-width: 520px;
-  margin-top: 14px;
-}
-.an-ci-bar {
-  stroke: var(--def);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
 /* ---------- stats, notes, facts ---------- */
 .an-stats {
   display: grid;

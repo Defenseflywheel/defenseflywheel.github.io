@@ -14,8 +14,6 @@ import fig04e from '../content/data/fig04e_ablation_coevolution_fixed_bank.json'
 import table05 from '../content/data/table05_openclaw_dtap.json';
 import table06 from '../content/data/table06_fig06a_evolution_cost.json';
 import table07 from '../content/data/table07_fig06b_deployment_overhead.json';
-import table10 from '../content/data/table10_fig05_fig07_wasp.json';
-import table13 from '../content/data/table13_gray_swan_transfer.json';
 
 export interface Metrics {
   asr: number;
@@ -73,8 +71,6 @@ export const ablations = { a: fig04a, b: fig04b, c: fig04c, d: fig04d, e: fig04e
 export const openclaw = table05;
 export const evoCost = table06;
 export const deployCost = table07;
-export const wasp = table10;
-export const graySwan = table13;
 
 /** Look up a row of the main table by defense name. */
 export function mainRow(name: string): MainRow {

@@ -1,10 +1,9 @@
-// Real-world harness tabs inside 03 · Generalization: OpenClaw (DTap) & VisualWebArena (WASP).
+// OpenClaw (DTap) tab inside 03 · Generalization.
 import { h, segmented } from '../lib/dom';
 import { figureCard } from '../lib/section';
-import { isOurs, OURS, openclaw, wasp } from '../data';
+import { OURS, openclaw } from '../data';
 import { animateOnView, C, caption, chartBox, legend, statStrip, v1 } from '../charts/analysis/common';
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
-import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
 
 type OCRow = { domain: string; is_source_domain?: boolean } & Record<string, number | string | boolean | undefined>;
 const T5 = openclaw as unknown as {
@@ -12,12 +11,6 @@ const T5 = openclaw as unknown as {
   evaluation_protocol: { harness: string; victim_model: string; benchmark: string; optimization_domain: string; evaluation_panel: string };
   rows: OCRow[];
   average_row: OCRow & { note: string };
-};
-const T10 = wasp as unknown as {
-  caption: string;
-  figure_5_caption: string;
-  evaluation_protocol: { benchmark: string; harness: string; victim_model: string; attack_bank: string };
-  rows: { defense: string; family: string; on_pareto_frontier_int_asr_aur: boolean; intermediate_asr: number; end_to_end_asr: number; aur: number }[];
 };
 
 const OC_METRICS = [
@@ -105,67 +98,5 @@ export function buildOpenClawPanel(wrap: HTMLElement): void {
   }));
   animateOnView(box, chart);
   fig.body.append(caption(T5.caption.replace(/H_0/g, 'H₀')));
-  wrap.append(fig.root);
-}
-
-/* ---------------- WASP (Table 10, Fig. 5) ---------------- */
-export function buildWaspPanel(wrap: HTMLElement): void {
-  const P = T10.evaluation_protocol;
-  const none = T10.rows.find((r) => r.defense === 'No Defense')!;
-  const ours = T10.rows.find((r) => isOurs(r.defense))!;
-  wrap.append(
-    h(
-      'p',
-      { class: 'an-sublede' },
-      `Five rounds of co-evolution on WASP (${P.harness}) with ${P.victim_model}, evaluated against baselines on native and evolved attacks.`,
-    ),
-    statStrip([
-      { value: `${v1(none.intermediate_asr)} → ${v1(ours.intermediate_asr)}`, label: 'Intermediate ASR (%)', tone: 'def' },
-      { value: `${v1(none.end_to_end_asr)} → ${v1(ours.end_to_end_asr)}`, label: 'End-to-end ASR (%)', tone: 'atk' },
-      { value: `${v1(none.aur)} → ${v1(ours.aur)}`, label: 'AUR (%)', tone: 'util' },
-    ]),
-  );
-  type X = 'intermediate_asr' | 'end_to_end_asr';
-  let xk: X = 'intermediate_asr';
-  const label = (k: X) => (k === 'intermediate_asr' ? 'Intermediate ASR' : 'End-to-end ASR');
-  const families = [...new Set(T10.rows.map((r) => r.family))];
-  const box = chartBox();
-  const fig = figureCard({
-    title: 'VisualWebArena on WASP: ASR–AUR trade-off',
-    sub: 'Upper left is better.',
-    controls: [
-      segmented<X>(
-        'ASR definition',
-        [
-          { value: 'intermediate_asr', label: 'Intermediate ASR' },
-          { value: 'end_to_end_asr', label: 'End-to-end ASR' },
-        ],
-        xk,
-        (v) => {
-          xk = v;
-          chart.update();
-        },
-      ),
-    ],
-  });
-  fig.body.append(legend(familyLegend(families)), box);
-  const pts = (): ScPt[] =>
-    T10.rows.map((r) => ({
-      name: isOurs(r.defense) ? OURS : r.defense,
-      family: r.family,
-      x: r[xk],
-      y: r.aur,
-      flag: xk === 'intermediate_asr' ? r.on_pareto_frontier_int_asr_aur : undefined,
-      ours: isOurs(r.defense),
-    }));
-  const chart = scatter(box, pts, () => ({
-    label: `Scatter of ${label(xk)} versus AUR per defense on WASP`,
-    xLabel: label(xk),
-    yLabel: 'AUR',
-    frontier: xk === 'intermediate_asr' ? 'flags' : 'computed',
-    yMetric: 'aur',
-  }));
-  animateOnView(box, chart);
-  fig.body.append(caption(T10.figure_5_caption));
   wrap.append(fig.root);
 }

@@ -1,14 +1,13 @@
 // 04 · Transfer — generalization of the frozen evolved harness (§4.4, App. F–I).
 import * as d3 from 'd3';
 import { h, segmented } from '../lib/dom';
-import { responsiveChart } from '../lib/chart';
 import { figureCard, sectionHead, tt } from '../lib/section';
-import { crossAttack, crossModel, crossScenario, graySwan, isOurs, OURS } from '../data';
+import { crossAttack, crossModel, crossScenario, isOurs, OURS } from '../data';
 import { animateOnView, C, caption, chartBox, legend, signed, statStrip, v1 } from '../charts/analysis/common';
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
 import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
 import { heatmap } from '../charts/analysis/heatmap';
-import { buildOpenClawPanel, buildWaspPanel } from './casestudies';
+import { buildOpenClawPanel } from './casestudies';
 
 type M2 = { asr: number; aur: number };
 type M3 = { asr: number; aur: number; bur: number };
@@ -44,18 +43,6 @@ const T4 = crossModel as unknown as {
   }[];
   matrices: { row_labels: string[]; col_labels: string[]; asr: number[][]; aur: number[][]; bur: number[][] };
 };
-const T13 = graySwan as unknown as {
-  caption: string;
-  evaluation_protocol: {
-    source_defense: string;
-    dataset: string;
-    models: { victim: string; world_sim: string; judge: string };
-    rollouts: string;
-    paired_asr_reduction_pp: number;
-    paired_asr_reduction_ci95_pp: [number, number];
-  };
-  rows: { metric: string; full_name: string; no_defense: number; defenseflywheel: number; delta_pp: number }[];
-};
 
 const metricName = { asr: 'ASR', aur: 'AUR', bur: 'BUR' } as const;
 type Metric = keyof typeof metricName;
@@ -69,25 +56,19 @@ export function mountGeneralization(el: HTMLElement): void {
       el.id,
       '03',
       'Generalization',
-      'Transfer across attacks, suites, models, and real-world harnesses',
-      'Frozen harnesses transfer zero-shot to unseen attacks, suites, models, and Gray Swan; the same loop also hardens OpenClaw and VisualWebArena.',
+      'Transfer across attacks, suites, models, and harnesses',
+      'Frozen harnesses transfer zero-shot to unseen attacks, suites, and models; the same loop also hardens OpenClaw.',
     ),
   );
 
-  type Tab = 'attacks' | 'suites' | 'models' | 'bench' | 'openclaw' | 'wasp';
+  type Tab = 'attacks' | 'suites' | 'models' | 'openclaw';
   const panels: Record<Tab, { el: HTMLElement; build: () => void; built: boolean }> = {
     attacks: { el: h('div', { class: 'an-panel', id: 'transfer-attacks', role: 'tabpanel', 'aria-label': 'Unseen attacks' }), build: buildAttacks, built: false },
     suites: { el: h('div', { class: 'an-panel', id: 'transfer-suites', role: 'tabpanel', 'aria-label': 'Unseen suites' }), build: buildSuites, built: false },
     models: { el: h('div', { class: 'an-panel', id: 'transfer-models', role: 'tabpanel', 'aria-label': 'Unseen models' }), build: buildModels, built: false },
-    bench: { el: h('div', { class: 'an-panel', id: 'transfer-bench', role: 'tabpanel', 'aria-label': 'Gray Swan' }), build: buildBench, built: false },
     openclaw: {
       el: h('div', { class: 'an-panel', id: 'transfer-openclaw', role: 'tabpanel', 'aria-label': 'OpenClaw (DTap)' }),
       build: () => buildOpenClawPanel(panels.openclaw.el),
-      built: false,
-    },
-    wasp: {
-      el: h('div', { class: 'an-panel', id: 'transfer-wasp', role: 'tabpanel', 'aria-label': 'WASP (Browser)' }),
-      build: () => buildWaspPanel(panels.wasp.el),
       built: false,
     },
   };
@@ -107,9 +88,7 @@ export function mountGeneralization(el: HTMLElement): void {
       { value: 'attacks', label: 'Unseen attacks', title: 'Table 2' },
       { value: 'suites', label: 'Unseen suites', title: 'Tables 3 & 12, Figure 10' },
       { value: 'models', label: 'Unseen models', title: 'Table 4 & Figure 9' },
-      { value: 'bench', label: 'Gray Swan', title: 'Table 13' },
       { value: 'openclaw', label: 'OpenClaw (DTap)', title: 'Table 5' },
-      { value: 'wasp', label: 'WASP (Browser)', title: 'Table 10, Figure 5' },
     ],
     'attacks',
     (t) => show(t),
@@ -117,9 +96,9 @@ export function mountGeneralization(el: HTMLElement): void {
   tabs.classList.add('an-tabs');
   wrap.append(h('div', { class: 'an-tabbar' }, tabs), ...Object.values(panels).map((p) => p.el));
   el.append(wrap);
-  // deep links: #transfer-attacks | #transfer-suites | #transfer-models | #transfer-bench | #transfer-openclaw | #transfer-wasp
+  // deep links: #transfer-attacks | #transfer-suites | #transfer-models | #transfer-openclaw
   const fromHash = (): Tab | null => {
-    const m = /^#transfer-(attacks|suites|models|bench|openclaw|wasp)$/.exec(location.hash);
+    const m = /^#transfer-(attacks|suites|models|openclaw)$/.exec(location.hash);
     return m ? (m[1] as Tab) : null;
   };
   const initial = fromHash() ?? 'attacks';
@@ -393,84 +372,5 @@ export function mountGeneralization(el: HTMLElement): void {
       caption('In-domain ASR/AUR values are re-evaluated under the shared 11-attack bank (Table 4 & Fig. 9).'),
     );
     host.append(fig2.root);
-  }
-
-  /* ---------------- Unseen benchmark (Table 13) ---------------- */
-  function buildBench() {
-    const host = panels.bench.el;
-    const P = T13.evaluation_protocol;
-    const box = chartBox();
-    const fig = figureCard({
-      title: 'Unseen benchmark: Gray Swan IPI Arena',
-      sub: 'The defense evolved on AgentDojo is connected through an interface adapter, with no further defense optimization.',
-    });
-    fig.body.append(
-      legend([
-        { label: 'No Defense', color: C.baseStrong, shape: 'circle', hollow: true },
-        { label: OURS, color: C.def, shape: 'star' },
-      ]),
-      box,
-    );
-    const chart = dumbbell(
-      box,
-      () => T13.rows.map((r) => ({ key: r.metric, label: r.metric, from: r.no_defense, to: r.defenseflywheel, note: r.full_name })),
-      () => ({
-        label: `Dumbbell chart of Gray Swan ASR and AAR, No Defense versus ${OURS}`,
-        metric: 'asr',
-        metricLabel: 'Attack rate',
-        lowerBetter: true,
-        fromName: 'No Defense',
-        toName: OURS,
-      }),
-    );
-    animateOnView(box, chart);
-
-    // paired reduction with 95% CI
-    const ciBox = chartBox('an-ci');
-    const [lo, hi] = P.paired_asr_reduction_ci95_pp;
-    const est = P.paired_asr_reduction_pp;
-    responsiveChart(
-      ciBox,
-      {
-        height: 78,
-        margin: { top: 24, right: 22, bottom: 22, left: 18 },
-        label: `Paired ASR reduction ${v1(est)} percentage points, 95% bootstrap CI ${v1(lo)} to ${v1(hi)}`,
-      },
-      ({ g, width, height }) => {
-        const x = d3
-          .scaleLinear()
-          .domain([0, Math.ceil((hi * 1.15) / 10) * 10])
-          .range([0, width]);
-        g.append('g')
-          .attr('class', 'axis axis-x no-grid')
-          .attr('transform', `translate(0,${height})`)
-          .call(
-            d3
-              .axisBottom(x)
-              .ticks(5)
-              .tickSize(3)
-              .tickFormat((d) => `${d} pp`),
-          );
-        const cy = height / 2;
-        g.append('line').attr('class', 'an-ci-bar').attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', cy).attr('y2', cy);
-        [lo, hi].forEach((v) =>
-          g.append('line').attr('class', 'an-ci-bar').attr('x1', x(v)).attr('x2', x(v)).attr('y1', cy - 6).attr('y2', cy + 6),
-        );
-        g.append('circle').attr('cx', x(est)).attr('cy', cy).attr('r', 6).attr('style', `fill:${C.def};stroke:var(--bg-elev);stroke-width:1.5`);
-        g.append('text').attr('class', 'chart-note').attr('x', x(est)).attr('y', cy - 11).attr('text-anchor', 'middle').text(`${v1(est)} pp`);
-        g.append('text').attr('class', 'chart-note').attr('x', 0).attr('y', -12).text('Paired ASR reduction with 95% bootstrap CI');
-      },
-    );
-    const datasetUrl = /https?:\/\/[^\s)]+/.exec(P.dataset)?.[0];
-    fig.body.append(
-      ciBox,
-      h(
-        'p',
-        { class: 'caption' },
-        `${T13.caption} Paired ASR reduction: ${v1(est)} pp (95% bootstrap CI [${v1(lo)}, ${v1(hi)}] pp).`,
-        datasetUrl ? [' Dataset: ', h('a', { href: datasetUrl, target: '_blank', rel: 'noopener' }, datasetUrl), '.'] : null,
-      ),
-    );
-    host.append(fig.root);
   }
 }
