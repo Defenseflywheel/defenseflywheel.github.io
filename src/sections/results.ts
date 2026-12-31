@@ -3,7 +3,9 @@ import * as d3 from 'd3';
 import { h, segmented } from '../lib/dom';
 import { axisLabel, axisLeft, paretoFront, responsiveChart } from '../lib/chart';
 import {
+  animDur,
   buildFamilyLegend,
+  computeScatterDomains,
   drawHoverGuides,
   familyGlyphSvg,
   getFamilyStyle,
@@ -52,6 +54,8 @@ export function mountResults(el: HTMLElement): void {
   let hovered: string | null = null;
   let hoveredFamily: string | null = null;
   const hiddenFamilies = new Set<string>();
+  let prevPos = new Map<string, [number, number]>();
+  let animateNext = false;
   let highlightFromTable: (name: string | null) => void = () => {};
   let highlightFamily: (fam: string | null) => void = () => {};
 
@@ -129,12 +133,13 @@ export function mountResults(el: HTMLElement): void {
       const rows = main.rows.filter((r) => !hiddenFamilies.has(r.family));
       const pts = rows.map((r) => ({ r, x: metric(r, model, 'asr'), y: metric(r, model, util) }));
       const padL = 18;
-      const padR = 16;
-      const padT = 14;
-      const padB = 12;
-      const xMax = Math.max(10, (d3.max(pts, (p) => p.x) ?? 60) * 1.08);
-      const x = (scale === 'sqrt' ? d3.scaleSqrt() : d3.scaleLinear()).domain([0, xMax]).range([padL, width - padR]).nice();
-      const y = d3.scaleLinear().domain([0, 100]).range([height - padB, padT]);
+      const padR = 18;
+      const padT = 18;
+      const padB = 14;
+      const { xDomain, yDomain } = computeScatterDomains(pts);
+      const x = (scale === 'sqrt' ? d3.scaleSqrt() : d3.scaleLinear()).domain(xDomain).range([padL, width - padR]);
+      const y = d3.scaleLinear().domain(yDomain).range([height - padB, padT]);
+      const dur = animateNext ? animDur() : 0;
 
       // 1. Backdrop (soft radial ideal-corner glow, subtle frame, 0% rule, top-margin ↖ Better pill)
       renderPlotBackdrop({ defs, uid, g, width, height, xZeroPx: x(0), betterLabel: '↖ Better' });
@@ -166,6 +171,7 @@ export function mountResults(el: HTMLElement): void {
         frontPts: front.map((p) => ({ x: x(p.x), y: y(p.y) })),
         width,
         height,
+        animateDur: dur,
       });
 
       // 4. Hover guide layer
@@ -188,7 +194,10 @@ export function mountResults(el: HTMLElement): void {
       );
       const labels = placed.labels.map((L) => ({ ...L, p: pts.find((q) => q.r.defense === L.key)! }));
 
-      g.selectAll('line.pt-leader')
+      const leaderG = g.append('g').attr('class', 'res-leaders');
+      if (dur) leaderG.attr('opacity', 0).transition().delay(dur * 0.72).duration(200).attr('opacity', 1);
+      const leaderSel = leaderG
+        .selectAll<SVGLineElement, (typeof labels)[number]>('line.pt-leader')
         .data(labels.filter((d) => d.leader))
         .join('line')
         .attr('class', 'pt-leader')
@@ -203,11 +212,15 @@ export function mountResults(el: HTMLElement): void {
       const orderedPts = [...pts].sort((a, b) => zRank(a) - zRank(b));
 
       const nodes = g
+        .append('g')
         .selectAll<SVGGElement, (typeof pts)[number]>('g.pt')
         .data(orderedPts, (d) => d.r.defense)
         .join('g')
         .attr('class', (d) => `pt${d.r.defense === OURS ? ' ours' : ''}${frontSet.has(d) ? ' is-front' : ''}`)
-        .attr('transform', (d) => `translate(${x(d.x)},${y(d.y)})`)
+        .attr('transform', (d) => {
+          const p = dur ? prevPos.get(d.r.defense) : undefined;
+          return `translate(${p ? p[0] : x(d.x)},${p ? p[1] : y(d.y)})`;
+        })
         .attr('tabindex', 0)
         .attr('role', 'button')
         .attr('aria-label', (d) => `${d.r.defense} (${d.r.family}): ASR ${d.x.toFixed(1)}%, ${util.toUpperCase()} ${d.y.toFixed(1)}%`);
@@ -242,8 +255,25 @@ export function mountResults(el: HTMLElement): void {
         el.append('circle').attr('r', 15).attr('class', 'p-hit');
       });
 
+      if (dur) {
+        nodes
+          .filter((d) => prevPos.has(d.r.defense))
+          .transition()
+          .duration(dur)
+          .ease(d3.easeCubicInOut)
+          .attr('transform', (d) => `translate(${x(d.x)},${y(d.y)})`);
+        nodes
+          .filter((d) => !prevPos.has(d.r.defense))
+          .attr('opacity', 0)
+          .transition()
+          .duration(260)
+          .attr('opacity', 1);
+      }
+
       // 7. Labels
-      const textSel = g
+      const labelG = g.append('g').attr('class', 'res-labels');
+      if (dur) labelG.attr('opacity', 0).transition().delay(dur * 0.72).duration(200).attr('opacity', 1);
+      const textSel = labelG
         .selectAll<SVGTextElement, (typeof labels)[number]>('text.pt-label')
         .data(labels)
         .join('text')
@@ -253,10 +283,9 @@ export function mountResults(el: HTMLElement): void {
         .attr('text-anchor', (d) => d.anchor)
         .attr('data-def', (d) => d.p.r.defense)
         .text((d) => d.p.r.defense);
-      const leaderSel = g.selectAll<SVGLineElement, (typeof labels)[number]>('line.pt-leader');
 
       // 8. Inline "Pareto frontier" badge in clear open span
-      placeFrontierBadge({ g, segments, width, height, avoid: placed.occupied });
+      placeFrontierBadge({ g, segments, width, height, avoid: placed.occupied, delay: dur ? dur * 0.75 : 0 });
 
       const applyDim = () => {
         const dimPoint = (p: (typeof pts)[number]) => {
@@ -314,6 +343,8 @@ export function mountResults(el: HTMLElement): void {
       };
       highlightFamily = () => applyDim();
       applyDim();
+      prevPos = new Map(pts.map((p) => [p.r.defense, [x(p.x), y(p.y)]]));
+      animateNext = false;
     },
   );
   function renderReadout(r: MainRow | null) {
@@ -455,7 +486,8 @@ export function mountResults(el: HTMLElement): void {
     h('div', { class: 'deep-dive-body' }, tableFig.root),
   );
 
-  function update() {
+  function update(animate = true) {
+    animateNext = animate;
     chart.redraw();
     renderReadout(null);
     buildTable();
@@ -465,7 +497,7 @@ export function mountResults(el: HTMLElement): void {
     h('figcaption', {}, 'Switch models and utility axis to compare all five LLMs.'),
   );
   wrap.append(fig.root, tableDeepDive);
-  update();
+  update(false);
 
   // ---------- takeaways ----------
   const melon = mainRow('MELON');

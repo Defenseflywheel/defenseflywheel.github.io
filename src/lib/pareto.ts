@@ -6,6 +6,44 @@ import * as d3 from 'd3';
 import { h } from './dom';
 import type { Sel } from './chart';
 
+// Keep d3-transition prototype patch in production bundles.
+if (typeof d3.transition !== 'function') console.warn('[pareto] d3-transition missing');
+
+export const animDur = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600;
+
+/**
+ * Compute tight, clean per-tab axis domains so every model/suite/metric tab
+ * fills the plot proportionally without dead whitespace on the right or top/bottom.
+ */
+export function computeScatterDomains(pts: { x: number; y: number }[]): {
+  xDomain: [0, number];
+  yDomain: [number, number];
+} {
+  const rawXMax = d3.max(pts, (p) => p.x) ?? 10;
+  let xUpper: number;
+  if (rawXMax <= 8) {
+    xUpper = Math.max(5, Math.ceil(rawXMax * 1.04));
+  } else if (rawXMax <= 18) {
+    xUpper = Math.ceil((rawXMax * 1.04) / 2) * 2;
+  } else {
+    xUpper = Math.ceil((rawXMax * 1.04) / 5) * 5;
+  }
+
+  const rawYMin = d3.min(pts, (p) => p.y) ?? 0;
+  const rawYMax = d3.max(pts, (p) => p.y) ?? 100;
+  let yLow = rawYMin <= 12 ? 0 : Math.max(0, Math.floor((rawYMin - 2.5) / 10) * 10);
+  let yHigh = Math.min(100, Math.ceil((rawYMax + 2.5) / 10) * 10);
+  if (yHigh - yLow < 20) {
+    const mid = (yLow + yHigh) / 2;
+    yLow = Math.max(0, Math.floor((mid - 10) / 10) * 10);
+    yHigh = Math.min(100, yLow + 20);
+    if (yHigh - yLow < 20) yLow = Math.max(0, yHigh - 20);
+  }
+
+  return { xDomain: [0, xUpper], yDomain: [yLow, yHigh] };
+}
+
 export type MarkerShape = 'star' | 'circle' | 'hexagon' | 'square' | 'triangle' | 'diamond';
 
 export interface FamilyStyle {
@@ -328,12 +366,27 @@ export function renderParetoFrontier(opts: {
 
   const layer = g.append('g').attr('class', 'pareto-layer');
 
-  layer.append('path').attr('class', 'pareto-wash').attr('d', domPolygonPath).attr('fill', `url(#${uid}-wash)`);
+  const washEl = layer.append('path').attr('class', 'pareto-wash').attr('d', domPolygonPath).attr('fill', `url(#${uid}-wash)`);
 
   // One-sided inner glow ribbon hugging ONLY the dominated side of the frontier
   const ribbonG = layer.append('g').attr('clip-path', `url(#${uid}-dom)`);
   ribbonG.append('path').attr('class', 'pareto-ribbon-outer').attr('d', fullPath);
   ribbonG.append('path').attr('class', 'pareto-ribbon-inner').attr('d', fullPath);
+
+  if (animateDur > 0) {
+    washEl
+      .attr('opacity', 0)
+      .transition()
+      .delay(animateDur * 0.25)
+      .duration(Math.round(animateDur * 0.65))
+      .attr('opacity', 1);
+    ribbonG
+      .attr('opacity', 0)
+      .transition()
+      .delay(animateDur * 0.25)
+      .duration(Math.round(animateDur * 0.65))
+      .attr('opacity', 1);
+  }
 
   // Dashed envelope tails
   const extPaths = layer

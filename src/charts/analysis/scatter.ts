@@ -3,6 +3,8 @@
 import * as d3 from 'd3';
 import { axisLabel, axisLeft, paretoFront, responsiveChart, type ChartFrame } from '../../lib/chart';
 import {
+  animDur,
+  computeScatterDomains,
   drawHoverGuides,
   getFamilyStyle,
   markerPath,
@@ -16,7 +18,7 @@ import {
 } from '../../lib/pareto';
 import { tt } from '../../lib/section';
 import { hideTip, showTip, showTipAt } from '../../lib/tooltip';
-import { DUR, signed, v1 } from './common';
+import { signed, v1 } from './common';
 
 export interface ScPt {
   name: string;
@@ -62,19 +64,17 @@ export function scatter(container: HTMLElement, getPts: () => ScPt[], getOpts: (
     const defs = svg.append('defs');
     const uid = nextUid();
     const padL = 18;
-    const padR = 16;
-    const padT = 14;
-    const padB = 12;
+    const padR = 18;
+    const padT = 18;
+    const padB = 14;
 
-    const xMax = Math.max(5, (d3.max(pts, (p) => p.x) ?? 20) * 1.08);
-    const yMin = d3.min(pts, (p) => p.y) ?? 0;
+    const { xDomain, yDomain } = computeScatterDomains(pts);
     const x = (scaleMode === 'sqrt' ? d3.scaleSqrt() : d3.scaleLinear())
-      .domain([0, xMax])
-      .range([padL, width - padR])
-      .nice();
+      .domain(xDomain)
+      .range([padL, width - padR]);
     const y = d3
       .scaleLinear()
-      .domain([Math.max(0, Math.floor((yMin - 6) / 10) * 10), 100])
+      .domain(yDomain)
       .range([height - padB, padT]);
 
     // 1. Backdrop (soft radial ideal-corner glow, subtle frame, 0% rule, top-margin ↖ Better pill)
@@ -99,7 +99,7 @@ export function scatter(container: HTMLElement, getPts: () => ScPt[], getOpts: (
         ? pts.filter((p) => p.flag).sort((a, b) => a.x - b.x || b.y - a.y)
         : paretoFront(pts, (p) => p.x, (p) => p.y);
     const frontSet = new Set(front);
-    const dur = animate ? DUR() : 0;
+    const dur = animate ? animDur() : 0;
 
     const { segments } = renderParetoFrontier({
       defs,
@@ -193,10 +193,17 @@ export function scatter(container: HTMLElement, getPts: () => ScPt[], getOpts: (
 
     if (dur) {
       nodes
+        .filter((d) => prev.has(d.name))
         .transition()
         .duration(dur)
         .ease(d3.easeCubicInOut)
         .attr('transform', (d) => `translate(${x(d.x)},${y(d.y)})`);
+      nodes
+        .filter((d) => !prev.has(d.name))
+        .attr('opacity', 0)
+        .transition()
+        .duration(260)
+        .attr('opacity', 1);
     }
 
     // 7. Labels
