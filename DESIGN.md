@@ -19,7 +19,7 @@ What makes this page better than the domain norm (and not a copy of Anthropic/Op
 - **Type:** Source Serif 4 (display/headings), Inter (body/UI, 17px/1.65, 68ch measure), JetBrains Mono (code, traces, eyebrows, tabular numbers). Self-hosted via @fontsource (no third-party requests).
 - **Semantic color, the same in every chart:** attack/ASR = crimson `--atk`; defense/DefenseFlywheel = teal `--def`; utility (BUR/AUR) = cobalt `--util`; baselines = slate `--base`; Pareto frontier = amber `--gold`. Stage I/II shading = faint cobalt / amber. Color is never the only cue: ASR solid, AUR dashed, BUR dotted; DefenseFlywheel is a star marker.
 - **Grounds:** warm alabaster light (#faf9f6) and obsidian dark (#0f1115). Theme follows `prefers-color-scheme`; the header toggle overrides it and the choice persists. All chart colors are CSS variables, so switching theme never needs a redraw.
-- **Grid:** body 68ch, figures `--col-page` 1080px, wide viewers `--col-wide` 1240px; works down to 360px.
+- **Grid:** body 68ch, figures and wide viewers 1240px (`--col-page`, `--col-wide`); works down to 360px.
 - **Motion:** short (≤900ms) eased transitions and count-ups; everything respects `prefers-reduced-motion`.
 
 ## 3. Information architecture
