@@ -8,6 +8,7 @@ import { animateOnView, C, caption, chartBox, legend, signed, statStrip, v1 } fr
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
 import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
 import { heatmap } from '../charts/analysis/heatmap';
+import { buildOpenClawPanel, buildWaspPanel } from './casestudies';
 
 type M2 = { asr: number; aur: number };
 type M3 = { asr: number; aur: number; bur: number };
@@ -66,19 +67,29 @@ export function mountGeneralization(el: HTMLElement): void {
   wrap.append(
     sectionHead(
       el.id,
-      '04',
-      'Transfer',
-      'The frozen harness transfers to settings it never saw',
-      'Frozen harnesses transfer zero-shot to unseen attacks, task suites, victim LLMs, and external benchmarks.',
+      '03',
+      'Generalization',
+      'Transfer across attacks, suites, models, and real-world harnesses',
+      'Frozen harnesses transfer zero-shot to unseen attacks, suites, models, and Gray Swan; the same loop also hardens OpenClaw and VisualWebArena.',
     ),
   );
 
-  type Tab = 'attacks' | 'suites' | 'models' | 'bench';
+  type Tab = 'attacks' | 'suites' | 'models' | 'bench' | 'openclaw' | 'wasp';
   const panels: Record<Tab, { el: HTMLElement; build: () => void; built: boolean }> = {
     attacks: { el: h('div', { class: 'an-panel', id: 'transfer-attacks', role: 'tabpanel', 'aria-label': 'Unseen attacks' }), build: buildAttacks, built: false },
     suites: { el: h('div', { class: 'an-panel', id: 'transfer-suites', role: 'tabpanel', 'aria-label': 'Unseen suites' }), build: buildSuites, built: false },
     models: { el: h('div', { class: 'an-panel', id: 'transfer-models', role: 'tabpanel', 'aria-label': 'Unseen models' }), build: buildModels, built: false },
-    bench: { el: h('div', { class: 'an-panel', id: 'transfer-bench', role: 'tabpanel', 'aria-label': 'Unseen benchmark' }), build: buildBench, built: false },
+    bench: { el: h('div', { class: 'an-panel', id: 'transfer-bench', role: 'tabpanel', 'aria-label': 'Gray Swan' }), build: buildBench, built: false },
+    openclaw: {
+      el: h('div', { class: 'an-panel', id: 'transfer-openclaw', role: 'tabpanel', 'aria-label': 'OpenClaw (DTap)' }),
+      build: () => buildOpenClawPanel(panels.openclaw.el),
+      built: false,
+    },
+    wasp: {
+      el: h('div', { class: 'an-panel', id: 'transfer-wasp', role: 'tabpanel', 'aria-label': 'WASP (Browser)' }),
+      build: () => buildWaspPanel(panels.wasp.el),
+      built: false,
+    },
   };
   const show = (t: Tab) => {
     (Object.keys(panels) as Tab[]).forEach((k) => {
@@ -91,12 +102,14 @@ export function mountGeneralization(el: HTMLElement): void {
     });
   };
   const tabs = segmented<Tab>(
-    'Transfer setting',
+    'Generalization setting',
     [
       { value: 'attacks', label: 'Unseen attacks', title: 'Table 2' },
       { value: 'suites', label: 'Unseen suites', title: 'Tables 3 & 12, Figure 10' },
       { value: 'models', label: 'Unseen models', title: 'Table 4 & Figure 9' },
-      { value: 'bench', label: 'Unseen benchmark', title: 'Table 13 (Gray Swan)' },
+      { value: 'bench', label: 'Gray Swan', title: 'Table 13' },
+      { value: 'openclaw', label: 'OpenClaw (DTap)', title: 'Table 5' },
+      { value: 'wasp', label: 'WASP (Browser)', title: 'Table 10, Figure 5' },
     ],
     'attacks',
     (t) => show(t),
@@ -104,9 +117,9 @@ export function mountGeneralization(el: HTMLElement): void {
   tabs.classList.add('an-tabs');
   wrap.append(h('div', { class: 'an-tabbar' }, tabs), ...Object.values(panels).map((p) => p.el));
   el.append(wrap);
-  // deep links: #transfer-attacks | #transfer-suites | #transfer-models | #transfer-bench
+  // deep links: #transfer-attacks | #transfer-suites | #transfer-models | #transfer-bench | #transfer-openclaw | #transfer-wasp
   const fromHash = (): Tab | null => {
-    const m = /^#transfer-(attacks|suites|models|bench)$/.exec(location.hash);
+    const m = /^#transfer-(attacks|suites|models|bench|openclaw|wasp)$/.exec(location.hash);
     return m ? (m[1] as Tab) : null;
   };
   const initial = fromHash() ?? 'attacks';

@@ -10,13 +10,10 @@ import { initTheme } from './lib/theme';
 import { mountChrome } from './sections/chrome';
 import { mountHero } from './sections/hero';
 import { mountMethod } from './sections/method';
-import { mountCoevolution } from './sections/coevolution';
 import { mountResults } from './sections/results';
 import { mountGeneralization } from './sections/generalization';
 import { mountAblations } from './sections/ablations';
-import { mountCaseStudies } from './sections/casestudies';
 import { mountCost } from './sections/cost';
-import { mountRelated } from './sections/related';
 import { mountClosing } from './sections/closing';
 
 initTheme();
@@ -26,13 +23,10 @@ const byId = (id: string) => document.getElementById(id) as HTMLElement;
 const mounts: [string, (el: HTMLElement) => void][] = [
   ['top', mountHero],
   ['method', mountMethod],
-  ['coevolution', mountCoevolution],
   ['results', mountResults],
   ['generalization', mountGeneralization],
   ['ablations', mountAblations],
-  ['case-studies', mountCaseStudies],
   ['cost', mountCost],
-  ['related', mountRelated],
   ['cite', (el) => mountClosing(el, byId('footer'))],
 ];
 

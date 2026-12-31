@@ -1,10 +1,11 @@
-// 03 · Results — Table 1 / Fig. 1: linked Pareto explorer + heat-table.
+// 02 · Core results — Table 1 / Fig. 1 Pareto explorer + Fig. 3 co-evolution viewer.
 import * as d3 from 'd3';
 import { h, dataTable, segmented } from '../lib/dom';
 import { axisBottom, axisLabel, axisLeft, paretoFront, responsiveChart, stairPath } from '../lib/chart';
 import { sectionHead, figureCard, tt } from '../lib/section';
 import { showTip, hideTip } from '../lib/tooltip';
 import { main, mainRow, OURS, type MainRow } from '../data';
+import { buildCoevolutionBlock } from './coevolution';
 
 type Util = 'bur' | 'aur';
 type Scale = 'linear' | 'sqrt';
@@ -131,9 +132,9 @@ export function mountResults(el: HTMLElement): void {
   wrap.append(
     sectionHead(
       'results',
-      '03',
-      'Main results',
-      'Lower attack success without trading away utility',
+      '02',
+      'Core results',
+      'Stronger defense without trading away utility',
       'AgentDojo Banking across five victim LLMs and eight baselines, evaluated on both native and evolved attacks.',
     ),
   );
@@ -517,6 +518,7 @@ export function mountResults(el: HTMLElement): void {
         h('p', {}, `Delimiting and Repeat Prompt preserve utility but leave ASR at ${del.overall_asr.toFixed(1)}% and ${rep.overall_asr.toFixed(1)}%.`),
       ),
     ),
+    buildCoevolutionBlock(),
   );
   el.append(wrap);
 }

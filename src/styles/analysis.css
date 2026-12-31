@@ -9,7 +9,7 @@
   position: sticky;
   top: 56px;
   z-index: 5;
-  background: var(--bg-tint);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .an-tabs {
@@ -367,69 +367,4 @@
   color: var(--ink-2);
   max-width: 68ch;
   margin: 0 0 18px;
-}
-.an-audit {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 14px;
-}
-.an-audit-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
-  background: var(--bg);
-}
-.an-audit-k {
-  font-size: 0.78rem;
-  color: var(--ink-3);
-  margin: 0 0 2px;
-}
-.an-audit-m {
-  font-weight: 650;
-  margin: 0 0 10px;
-  font-size: 0.92rem;
-}
-.an-audit-row {
-  display: grid;
-  grid-template-columns: 64px 1fr 104px;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  margin: 6px 0;
-}
-.an-audit-row .lbl {
-  color: var(--ink-2);
-}
-.an-audit-row .val {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  font-size: 0.78rem;
-}
-.an-meter {
-  height: 12px;
-  border-radius: 999px;
-  background: var(--bg-inset);
-  overflow: hidden;
-}
-.an-meter > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  width: var(--w);
-  transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.an-pending .an-meter > span {
-  width: 0;
-}
-.an-audit-delta {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 650;
-  margin-top: 8px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .an-meter > span {
-    transition: none;
-  }
 }

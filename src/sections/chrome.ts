@@ -5,13 +5,10 @@ import { toggleTheme } from '../lib/theme';
 
 const NAV: [string, string][] = [
   ['method', 'Method'],
-  ['coevolution', 'Co-evolution'],
   ['results', 'Results'],
-  ['generalization', 'Transfer'],
+  ['generalization', 'Generalization'],
   ['ablations', 'Ablations'],
-  ['case-studies', 'Case studies'],
   ['cost', 'Cost'],
-  ['related', 'Related'],
   ['cite', 'Cite'],
 ];
 

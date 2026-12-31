@@ -47,8 +47,8 @@ export function mountCost(el: HTMLElement): void {
   wrap.append(
     sectionHead(
       el.id,
-      '07',
-      'Cost',
+      '05',
+      'Cost & overhead',
       'What the flywheel costs to run, and to deploy',
       'One-time co-evolution cost vs. per-task deployment overhead once frozen.',
     ),

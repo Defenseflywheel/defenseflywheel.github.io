@@ -1,10 +1,10 @@
-// 02 · Co-evolution — step-through viewer for Fig. 3 (+ Fig. 8 seed runs, Table 11).
+// Co-evolution block inside 02 · Core results — step-through viewer for Fig. 3 (+ Fig. 8 seed runs).
 import * as d3 from 'd3';
 import { h, dataTable, segmented, esc } from '../lib/dom';
 import { axisLeft, responsiveChart, type ChartFrame } from '../lib/chart';
-import { sectionHead, figureCard, tt } from '../lib/section';
+import { figureCard, tt } from '../lib/section';
 import { showTip, hideTip } from '../lib/tooltip';
-import { artifacts, coevo, coevoRuns, mechanisms, type CoevoStep } from '../data';
+import { artifacts, coevo, coevoRuns, type CoevoStep } from '../data';
 
 type RunKey = 'main' | 'Run 1' | 'Run 2' | 'Run 3';
 
@@ -27,14 +27,13 @@ function highlight(text: string, spans: string[]): string {
     .replace(/&lt;malicious goal&gt;/g, '<span class="goal">&lt;malicious goal&gt;</span>');
 }
 
-export function mountCoevolution(el: HTMLElement): void {
-  const wrap = h('div', { class: 'wrap-wide' });
+export function buildCoevolutionBlock(): HTMLElement {
+  const wrap = h('div', { id: 'coevolution', class: 'coevo-subblock' });
   wrap.append(
-    sectionHead(
-      'coevolution',
-      '02',
-      'Co-evolution',
-      'Watch the arms race, one update at a time',
+    h('h3', { class: 'subhead' }, 'Inside the co-evolution loop'),
+    h(
+      'p',
+      { class: 'coevo-sublede' },
       'Five rounds of GPT-4o co-evolution on AgentDojo Banking. Step through to pair each attack with the harness patch that answered it.',
     ),
   );
@@ -470,44 +469,5 @@ export function mountCoevolution(el: HTMLElement): void {
     dataTable('View exact numbers', ['Run', 'Step', 'ASR', 'AUR', 'BUR'], allRows),
   );
   wrap.append(fig.root);
-
-  // Table 11: correspondence with external research (collapsible deep-dive)
-  const list = h('div', { class: 'mech-list' });
-  for (const r of mechanisms.rows) {
-    const ev = r.execution_evidence as { before_update?: string; after_update?: string; cross_attack_asr_pct?: number };
-    list.append(
-      h(
-        'div',
-        { class: 'mech-row' },
-        h('div', { class: 'mech-round mono' }, `R${r.round}`),
-        h('div', { class: 'mech-main' }, h('div', { class: 'mech-strat' }, r.strategy), h('div', { class: 'mech-ext' }, '≈ ', h('b', {}, r.method), r.promptfoo_entry !== 'N/A' ? ` · Promptfoo: ${r.promptfoo_entry}` : '', ` · first public ${r.first_public_date}`)),
-        h(
-          'div',
-          { class: 'mech-ev num' },
-          ev.before_update
-            ? [h('span', { class: 'c-atk' }, ev.before_update), ' → ', h('span', { class: 'c-def' }, ev.after_update!), h('small', {}, ' successes after patch')]
-            : [h('span', { class: 'c-def' }, `${ev.cross_attack_asr_pct!.toFixed(1)}% ASR`), h('small', {}, ' vs. ChatInject (Table 2)')],
-        ),
-      ),
-    );
-  }
-  const mech = h(
-    'details',
-    { class: 'deep-dive' },
-    h('summary', {}, 'External correspondence: matching evolved strategies to published attacks (Table 11)'),
-    h(
-      'div',
-      { class: 'deep-dive-body' },
-      h(
-        'p',
-        { class: 'prose' },
-        'Retrospective mapping of retained strategies to published attack mechanisms (without web search during evolution).',
-      ),
-      list,
-      h('p', { class: 'caption' }, mechanisms.caption, ' 4* marks the schematic role-token example of Fig. 3.'),
-    ),
-  );
-  wrap.append(mech);
-
-  el.append(wrap);
+  return wrap;
 }

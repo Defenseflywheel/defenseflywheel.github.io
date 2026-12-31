@@ -2,7 +2,7 @@
 import { dataTable, h } from '../lib/dom';
 import { figureCard, sectionHead } from '../lib/section';
 import { ablations } from '../data';
-import { animateOnView, C, caption, chartBox, legend, v1 } from '../charts/analysis/common';
+import { animateOnView, C, chartBox, legend, v1 } from '../charts/analysis/common';
 import { groupedBars, lineChart } from '../charts/analysis/bars';
 
 const A = ablations as unknown as {
@@ -33,7 +33,7 @@ export function mountAblations(el: HTMLElement): void {
   wrap.append(
     sectionHead(
       el.id,
-      '05',
+      '04',
       'Ablations',
       'Each design choice earns its place',
       'Removing any core component weakens security or generalization.',
@@ -273,8 +273,4 @@ export function mountAblations(el: HTMLElement): void {
     );
     grid.append(p.root);
   }
-
-  wrap.append(
-    caption('Figure 4 of the paper. ASR: attack success rate (lower is better); AUR / BUR: utility under attack / benign utility (higher is better).'),
-  );
 }

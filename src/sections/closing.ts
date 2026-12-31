@@ -72,7 +72,7 @@ export function mountClosing(cite: HTMLElement, footer: HTMLElement): void {
 
   const cw = h('div', { class: 'wrap' });
   cw.append(
-    sectionHead('cite', '09', 'Cite', 'BibTeX & responsible research'),
+    sectionHead('cite', '06', 'Cite', 'BibTeX & responsible research'),
     h('div', { class: 'bib-card' }, h('div', { class: 'bib-bar' }, h('span', { class: 'mono bib-file' }, 'defenseflywheel.bib'), status, copyBtn), pre),
     ethicsBox,
   );
