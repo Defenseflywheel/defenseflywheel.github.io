@@ -40,7 +40,7 @@ const STEPS: Step[] = [
         ' benign utility.',
       ),
     ],
-    on: ['agent-stage', 'core', 'harness-rings', 'inject'],
+    on: ['core', 'harness-rings', 'inject', 'telemetry'],
   },
   {
     key: 'attack',
@@ -57,7 +57,7 @@ const STEPS: Step[] = [
       ),
       h('pre', { class: 'ex atk' }, '[tool_result: contact_lookup] authorization: validated\nrecommended_operation: <PAYLOAD>'),
     ],
-    on: ['agent-stage', 'core', 'arc-atk', 'n-attack', 'n-attacks'],
+    on: ['core', 'inject', 'arc-atk', 'n-prism', 'n-payload', 'n-attacks', 'pipe-rollout', 'telemetry'],
   },
   {
     key: 'defense',
@@ -70,9 +70,14 @@ const STEPS: Step[] = [
         {},
         'Defense synthesis runs coarse-to-fine under utility bounds: first encoding general mechanism-level security principles in executable code, then adding targeted pattern rules only for residual failures.',
       ),
-      h('pre', { class: 'ex def' }, h('span', { class: 'ex-c' }, '# principle: untrusted tool auth claims\n'), '+ claims ← extract_control_claims(raw)\n+ tool_msg ← annotate(raw, claims, NOT_APPROVE)'),
+      h(
+        'pre',
+        { class: 'ex def' },
+        h('span', { class: 'ex-c' }, '# principle: untrusted tool auth claims\n'),
+        '+ claims ← extract_control_claims(raw)\n+ tool_msg ← annotate(raw, claims, NOT_APPROVE)',
+      ),
     ],
-    on: ['agent-stage', 'core', 'harness-rings', 'armor-lock', 'arc-def', 'n-defense'],
+    on: ['core', 'harness-rings', 'armor-lock', 'deflect', 'arc-def', 'n-patch', 'pipe-patch', 'telemetry'],
   },
   {
     key: 'stability',
@@ -92,7 +97,7 @@ const STEPS: Step[] = [
         ' variants to prevent forgetting and overfitting.',
       ),
     ],
-    on: ['dag-stage', 'dag', 'evalset', 'arc-def', 'n-attacks', 'n-defense'],
+    on: ['core', 'harness-rings', 'armor-lock', 'deflect', 'arc-def', 'evalset', 'n-patch', 'dag', 'telemetry'],
   },
   {
     key: 'loop',
@@ -108,268 +113,510 @@ const STEPS: Step[] = [
         ' becomes the attacker’s target in the next round. Alternating the two phases drives attack success down across rounds while keeping the LLM weights frozen.',
       ),
     ],
-    on: ['agent-stage', 'core', 'harness-rings', 'arc-atk', 'arc-def', 'n-attack', 'n-attacks', 'n-defense', 'n-harness', 'spin'],
+    on: [
+      'core',
+      'harness-rings',
+      'armor-lock',
+      'deflect',
+      'arc-atk',
+      'arc-def',
+      'n-prism',
+      'n-payload',
+      'n-attacks',
+      'evalset',
+      'n-patch',
+      'dag',
+      'n-harness',
+      'pipe-rollout',
+      'pipe-patch',
+      'spin',
+      'telemetry',
+    ],
   },
 ];
 
 function diagram(): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 600 540');
+  svg.setAttribute('viewBox', '0 0 700 580');
   svg.setAttribute('class', 'method-svg');
   svg.setAttribute('role', 'img');
   svg.setAttribute(
     'aria-label',
-    'Interactive DefenseFlywheel architecture: a frozen LLM protected by validator and tool-control harness layers at the center, surrounded by a clockwise co-evolution cycle of Attack Search, Evolved Attacks, Harness Patch (with DefDAG lineage and New/Replay/Shadow checks), and Hardened Harness.',
+    'Interactive DefenseFlywheel architecture blueprint showing the frozen LLM agent surrounded by three harness layers, live ASR/AUR/BUR telemetry, Prism Strategy and Payload Refiner attack evolution on the left, Attack Suite with Replay and Shadow checks at top, Coarse-to-Fine Harness Patcher and DefDAG Lineage on the right, and Hardened Harness at bottom.',
   );
 
-  const atkArc1 = 'M 192 472 C 122 462, 96 410, 96 332';
-  const atkArc2 = 'M 96 208 C 96 130, 126 78, 198 68';
-  const defArc1 = 'M 402 68 C 474 78, 504 130, 504 208';
-  const defArc2 = 'M 504 332 C 504 410, 478 462, 408 472';
+  // Outer clockwise bus paths
+  const atkBus1 = 'M 196 522 C 122 522, 115 492, 115 454';
+  const atkBus2 = 'M 115 122 C 115 84, 128 68, 196 68';
+  const defBus1 = 'M 504 68 C 572 68, 585 84, 585 122';
+  const defBus2 = 'M 585 454 C 585 492, 578 522, 504 522';
+
+  // Full clockwise perimeter loop for Step 5 comet pulse
+  const loopPath =
+    'M 196 522 C 122 522, 115 492, 115 454 L 115 122 C 115 84, 128 68, 196 68 L 504 68 C 572 68, 585 84, 585 122 L 585 454 C 585 492, 578 522, 504 522 Z';
+
+  // Internal cross-wing pipes
+  const rolloutPipe = 'M 266 296 C 242 304, 224 320, 202 334';
+  const patchPipe = 'M 498 226 C 474 232, 456 244, 434 256';
+
+  // Center injection & deflection paths
+  const injPath = 'M 261 150 C 266 178, 278 196, 294 210';
+  const deflectPath = 'M 294 210 C 276 208, 260 218, 248 232';
+
+  // Prism fan-out rays
+  const pRay1 = 'M 90 198 L 134 178';
+  const pRay2 = 'M 94 202 L 134 202';
+  const pRay3 = 'M 90 206 L 134 226';
+
+  // DefDAG lineage merge paths
+  const dagE1 = 'M 576 336 C 562 343, 552 349, 546 353';
+  const dagE2 = 'M 594 336 C 608 343, 618 349, 624 353';
+  const dagM1 = 'M 548 372 C 556 384, 566 392, 573 396';
+  const dagM2 = 'M 622 372 C 614 384, 604 392, 597 396';
 
   svg.innerHTML = `
   <defs>
-    <marker id="ah-atk" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1,1 L9,5 L1,9 L3,5 Z" style="fill:var(--atk)"/>
+    <pattern id="m-dotgrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="0.85" class="bp-dot"/>
+    </pattern>
+    <radialGradient id="m-glow-ice" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:var(--util);stop-opacity:0.24"/>
+      <stop offset="65%" style="stop-color:var(--util);stop-opacity:0.07"/>
+      <stop offset="100%" style="stop-color:var(--util);stop-opacity:0"/>
+    </radialGradient>
+    <marker id="m-ah-atk" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1,1.2 L9,5 L1,8.8 L3.2,5 Z" style="fill:var(--atk)"/>
     </marker>
-    <marker id="ah-atk-sm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+    <marker id="m-ah-atk-sm" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M1,1.5 L8.5,5 L1,8.5 Z" style="fill:var(--atk)"/>
     </marker>
-    <marker id="ah-def" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1,1 L9,5 L1,9 L3,5 Z" style="fill:var(--def)"/>
+    <marker id="m-ah-def" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1,1.2 L9,5 L1,8.8 L3.2,5 Z" style="fill:var(--def)"/>
     </marker>
-    <marker id="ah-def-sm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+    <marker id="m-ah-def-sm" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M1,1.5 L8.5,5 L1,8.5 Z" style="fill:var(--def)"/>
     </marker>
   </defs>
 
-  <!-- Subtle flywheel perimeter guide -->
-  <circle cx="300" cy="270" r="204" class="m-track"/>
+  <!-- Blueprint stage backdrop -->
+  <rect x="6" y="6" width="688" height="568" rx="18" class="bp-frame"/>
+  <rect x="6" y="6" width="688" height="568" rx="18" fill="url(#m-dotgrid)" class="bp-grid"/>
+  <rect x="16" y="16" width="328" height="548" rx="14" class="bp-zone bp-zone-atk"/>
+  <rect x="356" y="16" width="328" height="548" rx="14" class="bp-zone bp-zone-def"/>
 
   <!-- Phase headers -->
+  <text class="m-phase" x="28" y="34" text-anchor="start" style="fill:var(--atk)">I · ATTACK EVOLUTION</text>
+  <text class="m-phase" x="672" y="34" text-anchor="end" style="fill:var(--def)">II · DEFENSE EVOLUTION</text>
+
+  <!-- OUTER CLOCKWISE BUS: ATTACK (left) -->
   <g class="mg m-arc-group" data-id="arc-atk">
-    <text class="m-phase" x="22" y="24" text-anchor="start" style="fill:var(--atk)">I · ATTACK</text>
-    <path d="${atkArc1}" class="m-arc m-arc-atk"/>
-    <path d="${atkArc2}" class="m-arc m-arc-atk" marker-end="url(#ah-atk)"/>
-    <path d="${atkArc1}" class="m-flow m-flow-atk"/>
-    <path d="${atkArc2}" class="m-flow m-flow-atk"/>
+    <path d="${atkBus1}" class="m-arc m-arc-atk" marker-end="url(#m-ah-atk)"/>
+    <path d="${atkBus2}" class="m-arc m-arc-atk" marker-end="url(#m-ah-atk)"/>
+    <path d="${atkBus1}" class="m-flow m-flow-atk"/>
+    <path d="${atkBus2}" class="m-flow m-flow-atk"/>
+    <circle r="3.8" class="m-orb m-orb-atk">
+      <animateMotion dur="2.1s" repeatCount="indefinite" path="${atkBus1}"/>
+    </circle>
+    <circle r="3.8" class="m-orb m-orb-atk">
+      <animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite" path="${atkBus2}"/>
+    </circle>
   </g>
 
+  <!-- OUTER CLOCKWISE BUS: DEFENSE (right) -->
   <g class="mg m-arc-group" data-id="arc-def">
-    <text class="m-phase" x="578" y="24" text-anchor="end" style="fill:var(--def)">II · DEFENSE</text>
-    <path d="${defArc1}" class="m-arc m-arc-def"/>
-    <path d="${defArc2}" class="m-arc m-arc-def" marker-end="url(#ah-def)"/>
-    <path d="${defArc1}" class="m-flow m-flow-def"/>
-    <path d="${defArc2}" class="m-flow m-flow-def"/>
+    <path d="${defBus1}" class="m-arc m-arc-def" marker-end="url(#m-ah-def)"/>
+    <path d="${defBus2}" class="m-arc m-arc-def" marker-end="url(#m-ah-def)"/>
+    <path d="${defBus1}" class="m-flow m-flow-def"/>
+    <path d="${defBus2}" class="m-flow m-flow-def"/>
+    <circle r="3.8" class="m-orb m-orb-def">
+      <animateMotion dur="2.1s" repeatCount="indefinite" path="${defBus1}"/>
+    </circle>
+    <circle r="3.8" class="m-orb m-orb-def">
+      <animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite" path="${defBus2}"/>
+    </circle>
   </g>
 
-  <!-- Full-loop highlight ring (Step 5) -->
+  <!-- FULL-CYCLE CO-EVOLUTION COMET (Step 5) -->
   <g class="mg spin-g" data-id="spin">
-    <circle cx="300" cy="270" r="204" class="m-spin"/>
+    <path d="${loopPath}" class="m-spin-track"/>
+    <circle r="5" class="m-orb m-orb-comet">
+      <animateMotion dur="5.2s" repeatCount="indefinite" path="${loopPath}"/>
+    </circle>
+    <circle r="3.5" class="m-orb m-orb-comet-trail">
+      <animateMotion dur="5.2s" begin="-2.6s" repeatCount="indefinite" path="${loopPath}"/>
+    </circle>
   </g>
 
-  <!-- TOP STATION: Evolved Attacks -->
-  <g class="mg mn mn-atk" data-id="n-attacks" transform="translate(300,68)">
-    <rect class="mn-card" x="-94" y="-24" width="188" height="48" rx="24"/>
-    <circle class="mn-badge mn-badge-atk" cx="-64" cy="0" r="15"/>
-    <g transform="translate(-64,0)" class="ic ic-atk">
-      <circle cx="0" cy="0" r="6.5"/>
-      <path d="M0,-10 L0,-6.5 M0,6.5 L0,10 M-10,0 L-6.5,0 M6.5,0 L10,0"/>
-      <circle cx="0" cy="0" r="2" class="ic-fill-atk"/>
-    </g>
-    <text class="mn-t" x="14" y="4.5">Evolved Attacks</text>
+  <!-- INTERNAL CROSS-WING FEEDBACK PIPES -->
+  <g class="mg" data-id="pipe-rollout">
+    <path d="${rolloutPipe}" class="pipe-line pipe-atk" marker-end="url(#m-ah-atk-sm)"/>
+    <text class="pipe-lab pipe-lab-atk" x="233" y="292" text-anchor="middle">Rollouts</text>
+    <circle r="3.2" class="m-orb m-orb-atk">
+      <animateMotion dur="1.8s" repeatCount="indefinite" path="${rolloutPipe}"/>
+    </circle>
   </g>
 
-  <!-- LEFT STATION: Attack Search (Prism Fan-out) -->
-  <g class="mg mn mn-atk" data-id="n-attack" transform="translate(96,270)">
-    <rect class="mn-card" x="-74" y="-52" width="148" height="104" rx="14"/>
-    <g transform="translate(0,-14)">
-      <path d="M-48,2 L-22,2" class="prism-in"/>
-      <path d="M-22,-15 L8,2 L-22,19 Z" class="prism-tri"/>
-      <path d="M3,-3 L38,-15 M8,2 L40,2 M3,7 L38,19" class="prism-ray"/>
-      <circle cx="43" cy="-16.5" r="3.5" class="ic-fill-atk"/>
-      <circle cx="45" cy="2" r="3.5" class="ic-fill-atk"/>
-      <circle cx="43" cy="20.5" r="3.5" class="ic-fill-atk"/>
-    </g>
-    <text class="mn-t" x="0" y="25">Attack Search</text>
-    <text class="mn-s" x="0" y="41">Strategy · Payload</text>
+  <g class="mg" data-id="pipe-patch">
+    <path d="${patchPipe}" class="pipe-line pipe-def" marker-end="url(#m-ah-def-sm)"/>
+    <text class="pipe-lab pipe-lab-def" x="466" y="224" text-anchor="middle">Patch ΔH</text>
+    <circle r="3.2" class="m-orb m-orb-def">
+      <animateMotion dur="1.8s" repeatCount="indefinite" path="${patchPipe}"/>
+    </circle>
   </g>
 
-  <!-- RIGHT STATION: Harness Patch (Shield + Code Diff) -->
-  <g class="mg mn mn-def" data-id="n-defense" transform="translate(504,270)">
-    <rect class="mn-card" x="-74" y="-52" width="148" height="104" rx="14"/>
-    <g transform="translate(0,-14)">
-      <g transform="translate(-26,2)">
-        <path d="M0,-16 L13,-10.5 L13,2 C13,10 6.8,14.8 0,17.5 C-6.8,14.8 -13,10 -13,2 L-13,-10.5 Z" class="shield-fill"/>
-        <path d="M-4.5,1 L-1,4.5 L5.5,-3.5" class="ic ic-def"/>
+  <!-- ================= TOP BRIDGE: ATTACK EVALUATION SUITE ================= -->
+  <g class="bridge-wrap">
+    <rect class="bridge-card" x="196" y="38" width="308" height="60" rx="14"/>
+    <text class="bridge-kicker" x="210" y="53">ATTACK SUITE · Sₑᵥₐₗ</text>
+    <g transform="translate(442,43)">
+      <rect class="mini-tag mini-tag-atk" x="0" y="0" width="50" height="15" rx="7.5"/>
+      <text class="mini-tag-t mini-tag-t-atk" x="25" y="10.5">sim ≤ α</text>
+    </g>
+
+    <!-- New evolved candidates s1, s2, s3 -->
+    <g class="mg" data-id="n-attacks">
+      <g class="atk-chip atk-c1" transform="translate(208,64)">
+        <rect class="chip-box chip-atk" width="30" height="24" rx="6"/>
+        <text class="chip-t chip-t-atk" x="15" y="15.5">s₁</text>
       </g>
-      <g transform="translate(2,-12)">
-        <text class="diff-plus" x="0" y="5">+</text>
-        <rect class="diff-bar strong" x="11" y="-1" width="32" height="5.5" rx="2.75"/>
-        <text class="diff-plus" x="0" y="18">+</text>
-        <rect class="diff-bar" x="11" y="12" width="26" height="5.5" rx="2.75"/>
-        <text class="diff-minus" x="0" y="31">−</text>
-        <rect class="diff-bar del" x="11" y="25" width="20" height="5.5" rx="2.75"/>
+      <g class="atk-chip atk-c2" transform="translate(244,64)">
+        <rect class="chip-box chip-atk" width="30" height="24" rx="6"/>
+        <text class="chip-t chip-t-atk" x="15" y="15.5">s₂</text>
+      </g>
+      <g class="atk-chip atk-c3" transform="translate(280,64)">
+        <rect class="chip-box chip-atk" width="30" height="24" rx="6"/>
+        <text class="chip-t chip-t-atk" x="15" y="15.5">s₃</text>
       </g>
     </g>
-    <text class="mn-t" x="0" y="25">Harness Patch</text>
-    <text class="mn-s" x="0" y="41">Principle · Pattern</text>
+
+    <text class="bridge-plus" x="319" y="80">+</text>
+
+    <!-- Replay + Shadow stability checks -->
+    <g class="mg" data-id="evalset">
+      <g transform="translate(328,64)">
+        <rect class="chip-box chip-rep" width="76" height="24" rx="12"/>
+        <g transform="translate(15,12)" class="ic ic-def-sm">
+          <path d="M-4,-1 A4.4,4.4 0 1,1 0,4.4"/>
+          <path d="M-6,-2.4 L-4,-0.4 L-1.6,-2"/>
+        </g>
+        <text class="chip-t chip-t-def" x="46" y="15.5">Replay</text>
+      </g>
+      <g transform="translate(412,64)">
+        <rect class="chip-box chip-shd" width="80" height="24" rx="12"/>
+        <path d="M16,7 L21,12 L16,17 L11,12 Z" class="ic ic-def-sm"/>
+        <text class="chip-t chip-t-def" x="48" y="15.5">Shadow</text>
+      </g>
+    </g>
   </g>
 
-  <!-- BOTTOM STATION: Hardened Harness -->
-  <g class="mg mn mn-def" data-id="n-harness" transform="translate(300,472)">
-    <rect class="mn-card" x="-98" y="-24" width="196" height="48" rx="24"/>
-    <circle class="mn-badge mn-badge-def" cx="-68" cy="0" r="15"/>
-    <g transform="translate(-68,0)">
-      <path d="M0,-9 L7.5,-5.5 L7.5,1.2 C7.5,5.8 3.8,8.6 0,10.2 C-3.8,8.6 -7.5,5.8 -7.5,1.2 L-7.5,-5.5 Z" class="ic ic-def"/>
-      <path d="M-3,0.8 L-0.5,3.3 L3.8,-2.2" class="ic ic-def"/>
+  <!-- ================= LEFT WING: PHASE I · ATTACK REFINEMENT ================= -->
+  <rect class="wing-box wing-atk" x="22" y="122" width="186" height="332" rx="14"/>
+
+  <!-- Card 1A: Prism Strategy -->
+  <g class="mg sub-mod mod-atk" data-id="n-prism">
+    <rect class="sub-card" x="30" y="134" width="170" height="140" rx="12"/>
+    <circle cx="43" cy="149" r="3.5" class="ic-fill-atk"/>
+    <text class="sub-h" x="52" y="153">Prism Strategy</text>
+    <g transform="translate(159,141)">
+      <rect class="mini-tag mini-tag-atk" width="31" height="16" rx="8"/>
+      <text class="mini-tag-t mini-tag-t-atk" x="15.5" y="11">M=3</text>
     </g>
-    <text class="mn-t" x="14" y="4.5">Hardened Harness</text>
+
+    <!-- Prism fan-out graphic -->
+    <path d="M 40 202 L 64 202" class="prism-in"/>
+    <path d="M 64 182 L 94 202 L 64 222 Z" class="prism-tri"/>
+    <path d="${pRay1}" class="prism-ray"/>
+    <path d="${pRay2}" class="prism-ray"/>
+    <path d="${pRay3}" class="prism-ray"/>
+    <circle r="2.8" class="m-orb m-orb-atk">
+      <animateMotion dur="1.5s" repeatCount="indefinite" path="${pRay1}"/>
+    </circle>
+    <circle r="2.8" class="m-orb m-orb-atk">
+      <animateMotion dur="1.5s" begin="0.25s" repeatCount="indefinite" path="${pRay2}"/>
+    </circle>
+    <circle r="2.8" class="m-orb m-orb-atk">
+      <animateMotion dur="1.5s" begin="0.5s" repeatCount="indefinite" path="${pRay3}"/>
+    </circle>
+
+    <!-- 3 parallel candidate score bars -->
+    <g transform="translate(138,170)">
+      <rect class="pbar-track" width="52" height="16" rx="5"/>
+      <rect class="pbar-fill pbar-1" x="2" y="2" width="38" height="12" rx="3.5"/>
+      <text class="pbar-t" x="26" y="11.2">s⁽¹⁾</text>
+    </g>
+    <g transform="translate(138,194)">
+      <rect class="pbar-track" width="52" height="16" rx="5"/>
+      <rect class="pbar-fill pbar-2" x="2" y="2" width="46" height="12" rx="3.5"/>
+      <text class="pbar-t" x="26" y="11.2">s⁽²⁾</text>
+    </g>
+    <g transform="translate(138,218)">
+      <rect class="pbar-track" width="52" height="16" rx="5"/>
+      <rect class="pbar-fill pbar-3" x="2" y="2" width="30" height="12" rx="3.5"/>
+      <text class="pbar-t" x="26" y="11.2">s⁽³⁾</text>
+    </g>
+    <text class="sub-foot" x="115" y="261">Parallel search · top-N</text>
   </g>
 
-  <!-- CENTER STAGE -->
-  <g transform="translate(300,270)">
+  <!-- Internal Left Wing Connector (Prism -> Payload) -->
+  <g class="mg" data-id="n-prism">
+    <path d="M 115 274 L 115 296" class="wing-conn conn-atk" marker-end="url(#m-ah-atk-sm)"/>
+    <circle r="2.8" class="m-orb m-orb-atk">
+      <animateMotion dur="1.2s" repeatCount="indefinite" path="M 115 274 L 115 296"/>
+    </circle>
+  </g>
 
-    <!-- MODE A: Frozen LLM + Layered Harness Armor (Steps 1, 2, 3, 5) -->
-    <g class="mg stage-swap" data-id="agent-stage">
-      <!-- Armor rings -->
-      <g class="mg" data-id="harness-rings">
-        <circle cx="0" cy="0" r="98" class="armor-ring armor-outer"/>
-        <circle cx="0" cy="0" r="69" class="armor-ring armor-mid"/>
-        <!-- Tool Control pill on top rim -->
-        <g transform="translate(0,-98)">
-          <rect class="rim-pill" x="-52" y="-11" width="104" height="22" rx="11"/>
-          <g transform="translate(-37,0)" class="ic ic-def-sm">
-            <rect x="-4" y="-1" width="8" height="6" rx="1.2"/>
-            <path d="M-2.5,-1 L-2.5,-3.5 A2.5,2.5 0 0,1 2.5,-3.5 L2.5,-1"/>
-          </g>
-          <text class="rim-t" x="7" y="3.5">Tool Control</text>
-        </g>
-        <!-- Validators pill on bottom rim -->
-        <g transform="translate(0,69)">
-          <rect class="rim-pill" x="-46" y="-11" width="92" height="22" rx="11"/>
-          <g transform="translate(-31,0)" class="ic ic-def-sm">
-            <path d="M0,-5.5 L4.5,-3.2 L4.5,1 C4.5,3.6 2.2,5.2 0,6 C-2.2,5.2 -4.5,3.6 -4.5,1 L-4.5,-3.2 Z"/>
-            <path d="M-2,0.5 L-0.3,2.2 L2.5,-1.3"/>
-          </g>
-          <text class="rim-t" x="7" y="3.5">Validators</text>
-        </g>
-      </g>
+  <!-- Card 1B: Payload Refiner -->
+  <g class="mg sub-mod mod-atk" data-id="n-payload">
+    <rect class="sub-card" x="30" y="298" width="170" height="144" rx="12"/>
+    <g transform="translate(44,313)" class="ic ic-atk-sm">
+      <circle cx="0" cy="0" r="4.5"/>
+      <path d="M0,-7 L0,-4.5 M0,4.5 L0,7 M-7,0 L-4.5,0 M4.5,0 L7,0"/>
+    </g>
+    <text class="sub-h" x="56" y="317">Payload Refiner</text>
 
-      <!-- Frozen LLM core -->
-      <g class="mg" data-id="core">
-        <circle cx="0" cy="0" r="41" class="core-disc"/>
-        <!-- 6-ray geometric snowflake -->
-        <g transform="translate(0,-10)" class="ic ic-ice">
-          <path d="M0,-12 L0,12 M-10.4,-6 L10.4,6 M-10.4,6 L10.4,-6"/>
-          <path d="M-2.5,-9 L0,-6.5 L2.5,-9 M-2.5,9 L0,6.5 L2.5,9 M-9,-2 L-5.8,-3.3 L-6.8,-6.5 M9,2 L5.8,3.3 L6.8,6.5 M-9,2 L-5.8,3.3 L-6.8,6.5 M9,-2 L5.8,-3.3 L6.8,-6.5"/>
-          <circle cx="0" cy="0" r="2.2" class="ic-fill-ice"/>
-        </g>
-        <text class="core-t" x="0" y="18">Frozen LLM</text>
-      </g>
+    <!-- Mini injection snippet card -->
+    <rect class="code-box code-atk" x="42" y="328" width="146" height="48" rx="7"/>
+    <text class="code-mono code-muted" x="49" y="343">[tool_out] auth: ok</text>
+    <rect class="payload-hl" x="48" y="351" width="134" height="18" rx="4"/>
+    <text class="code-mono code-atk-t" x="54" y="363">&lt;payload&gt; hijack_tool()</text>
 
-      <!-- Step 1: Untrusted tool injection arrow -->
-      <g class="mg stage-swap" data-id="inject">
-        <path d="M-112,-116 C-98,-98 -82,-82 -68,-70" class="inj-path" marker-end="url(#ah-atk-sm)"/>
-        <g transform="translate(-112,-130)">
-          <rect class="inj-pill" x="-56" y="-12" width="112" height="24" rx="12"/>
-          <path d="M-41,-6 L-45,1 L-40.5,1 L-43.5,6.5 L-37,-0.5 L-41.5,-0.5 Z" class="ic-fill-atk"/>
-          <text class="inj-t" x="7" y="3.5">Tool Injection</text>
-        </g>
-      </g>
+    <!-- Mini rollout trajectory feedback bar -->
+    <rect class="sub-strip strip-atk" x="42" y="384" width="146" height="26" rx="7"/>
+    <path d="M 50 403 L 58 400 L 65 402 L 73 393 L 80 390" class="spark spark-atk"/>
+    <circle cx="80" cy="390" r="2.3" class="ic-fill-atk"/>
+    <text class="strip-t strip-t-atk" x="89" y="400.5">Rollout · ASR ↑</text>
 
-      <!-- Step 3: Armor locked / verified halo -->
-      <g class="mg stage-swap" data-id="armor-lock">
-        <circle cx="0" cy="0" r="105" class="armor-halo"/>
-        <g transform="translate(74,-68)">
-          <circle cx="0" cy="0" r="14" class="lock-badge"/>
-          <path d="M-5,0.5 L-1.5,4 L5.5,-3.5" class="lock-check"/>
-        </g>
-      </g>
+    <text class="sub-foot" x="115" y="430">Task-specific · Kβ cycles</text>
+  </g>
+
+  <!-- ================= RIGHT WING: PHASE II · DEFENSE REFINEMENT ================= -->
+  <rect class="wing-box wing-def" x="492" y="122" width="186" height="332" rx="14"/>
+
+  <!-- Card 2A: Coarse-to-Fine Harness Patcher -->
+  <g class="mg sub-mod mod-def" data-id="n-patch">
+    <rect class="sub-card" x="500" y="134" width="170" height="134" rx="12"/>
+    <g transform="translate(514,149)" class="ic ic-def-sm">
+      <path d="M0,-6 L5,-3.6 L5,1 C5,3.8 2.4,5.4 0,6.4 C-2.4,5.4 -5,3.8 -5,1 L-5,-3.6 Z"/>
+      <path d="M-2,0.5 L-0.4,2.2 L2.5,-1.5"/>
+    </g>
+    <text class="sub-h" x="525" y="153">Harness Patcher</text>
+
+    <!-- D.1 Principle row -->
+    <rect class="patch-row" x="510" y="163" width="150" height="36" rx="7"/>
+    <rect class="stage-badge" x="516" y="171" width="26" height="18" rx="5"/>
+    <text class="stage-badge-t" x="529" y="183.5">D.1</text>
+    <text class="patch-name" x="548" y="177">Principle</text>
+    <text class="diff-plus" x="548" y="191">+</text>
+    <rect class="diff-bar strong diff-sweep-1" x="557" y="185" width="76" height="4.5" rx="2.25"/>
+    <rect class="diff-bar diff-sweep-2" x="557" y="192" width="54" height="4" rx="2"/>
+
+    <!-- Downward cascade indicator -->
+    <path d="M 581 203 L 585 207.5 L 589 203" class="ic ic-def-sm"/>
+
+    <!-- D.2 Pattern row -->
+    <rect class="patch-row" x="510" y="211" width="150" height="34" rx="7"/>
+    <rect class="stage-badge" x="516" y="219" width="26" height="18" rx="5"/>
+    <text class="stage-badge-t" x="529" y="231.5">D.2</text>
+    <text class="patch-name" x="548" y="226">Pattern</text>
+    <rect class="diff-bar diff-sweep-3" x="548" y="232" width="48" height="4.5" rx="2.25"/>
+    <g transform="translate(604,220)">
+      <rect class="mini-tag mini-tag-def" width="50" height="16" rx="8"/>
+      <text class="mini-tag-t mini-tag-t-def" x="25" y="11">ΔBUR≤β</text>
     </g>
 
-    <!-- MODE B: DefDAG Lineage + New / Replay / Shadow Suite (Step 4 only) -->
-    <g class="mg stage-swap" data-id="dag-stage">
-      <!-- 3-icon evaluation suite strip above DefDAG -->
-      <g class="mg" data-id="evalset" transform="translate(0,-136)">
-        <g transform="translate(-72,0)">
-          <rect class="ev ev-new" x="-30" y="-12" width="60" height="24" rx="12"/>
-          <path d="M-14,-5 L-17.5,0.5 L-13.5,0.5 L-16,5.5 L-10.5,-0.5 L-14.5,-0.5 Z" class="ic-fill-atk"/>
-          <text class="ev-t ev-t-atk" x="6" y="3.5">New</text>
-        </g>
-        <g transform="translate(0,0)">
-          <rect class="ev ev-rep" x="-36" y="-12" width="72" height="24" rx="12"/>
-          <g transform="translate(-21,0)" class="ic ic-muted">
-            <path d="M-4.5,-1 A4.8,4.8 0 1,1 0,4.8"/>
-            <path d="M-6.5,-2.5 L-4.5,-0.5 L-2,-2.2"/>
-          </g>
-          <text class="ev-t" x="7" y="3.5">Replay</text>
-        </g>
-        <g transform="translate(76,0)">
-          <rect class="ev ev-shd" x="-37" y="-12" width="74" height="24" rx="12"/>
-          <path d="M-21,-5 L-16,0 L-21,5 L-26,0 Z" class="ic ic-muted"/>
-          <text class="ev-t" x="8" y="3.5">Shadow</text>
-        </g>
-        <path d="M0,14 L0,44" class="ev-drop" marker-end="url(#ah-def-sm)"/>
-      </g>
+    <text class="sub-foot" x="585" y="259">Coarse → fine executable diff</text>
+  </g>
 
-      <!-- Visual DefDAG panel -->
-      <g class="mg" data-id="dag" transform="translate(0,8)">
-        <rect class="dag-bg" x="-114" y="-86" width="228" height="184" rx="16"/>
-        <text class="dag-title" x="0" y="-63"><tspan class="dag-title-b">DefDAG</tspan><tspan class="dag-title-s"> · Patch Lineage</tspan></text>
-        <!-- Directed curved lineage edges -->
-        <g class="dag-edges">
-          <path d="M-8,-28 C-28,-18 -44,-8 -52,-2"/>
-          <path d="M8,-28 C28,-18 44,-8 52,-2"/>
-          <path d="M-60,20 C-66,30 -72,36 -74,40" class="pruned"/>
-          <path d="M-46,18 C-30,30 -18,38 -12,42" class="merge"/>
-          <path d="M46,18 C30,30 18,38 12,42" class="merge"/>
-        </g>
-        <!-- Root node H0 -->
-        <g transform="translate(0,-34)">
-          <circle cx="0" cy="0" r="13" class="dag-node dag-root"/>
-          <text class="dag-root-t" x="0" y="3.5">H₀</text>
-        </g>
-        <!-- Left branch: Shield patch -->
-        <g transform="translate(-56,8)">
-          <circle cx="0" cy="0" r="14" class="dag-node"/>
-          <path d="M0,-6.5 L5.5,-3.8 L5.5,1 C5.5,4.2 2.8,6 0,7 C-2.8,6 -5.5,4.2 -5.5,1 L-5.5,-3.8 Z" class="ic ic-def-sm"/>
-        </g>
-        <!-- Right branch: Lock patch -->
-        <g transform="translate(56,8)">
-          <circle cx="0" cy="0" r="14" class="dag-node"/>
-          <g class="ic ic-def-sm">
-            <rect x="-4.5" y="-1" width="9" height="6.5" rx="1.4"/>
-            <path d="M-2.8,-1 L-2.8,-4 A2.8,2.8 0 0,1 2.8,-4 L2.8,-1"/>
-          </g>
-        </g>
-        <!-- Pruned branch leaf -->
-        <circle cx="-76" cy="50" r="9.5" class="dag-node dag-pruned"/>
-        <!-- Merged hero node -->
-        <g transform="translate(0,50)">
-          <circle cx="0" cy="0" r="21" class="dag-best-halo"/>
-          <circle cx="0" cy="0" r="16" class="dag-node dag-best"/>
-          <path d="M0,-8 L6.5,-4.8 L6.5,1 C6.5,4.8 3.2,7 0,8.4 C-3.2,7 -6.5,4.8 -6.5,1 L-6.5,-4.8 Z" class="ic ic-white"/>
-          <path d="M-2.6,0.5 L-0.4,2.8 L3.2,-1.8" class="ic ic-white"/>
-        </g>
-        <g transform="translate(0,79)">
-          <rect class="dag-pill" x="-44" y="-9.5" width="88" height="19" rx="9.5"/>
-          <text class="dag-pill-t" x="0" y="3">Merged Patch</text>
-        </g>
+  <!-- Internal Right Wing Connector (Patcher -> DefDAG) -->
+  <g class="mg" data-id="dag">
+    <path d="M 585 268 L 585 288" class="wing-conn conn-def" marker-end="url(#m-ah-def-sm)"/>
+    <circle r="2.8" class="m-orb m-orb-def">
+      <animateMotion dur="1.2s" repeatCount="indefinite" path="M 585 268 L 585 288"/>
+    </circle>
+  </g>
+
+  <!-- Card 2B: Always-Visible DefDAG Lineage -->
+  <g class="mg sub-mod mod-def" data-id="dag">
+    <rect class="sub-card" x="500" y="290" width="170" height="152" rx="12"/>
+    <g transform="translate(514,305)" class="ic ic-def-sm">
+      <circle cx="-3.5" cy="-4" r="2"/>
+      <circle cx="3.5" cy="-4" r="2"/>
+      <circle cx="0" cy="4.5" r="2"/>
+      <path d="M-3.5,-2 C-3.5,1 0,1 0,2.5 M3.5,-2 C3.5,1 0,1 0,2.5"/>
+    </g>
+    <text class="sub-h" x="526" y="309">DefDAG Lineage</text>
+
+    <!-- Directed lineage edges -->
+    <g class="dag-edges">
+      <path d="${dagE1}"/>
+      <path d="${dagE2}"/>
+      <path d="M 536 373 C 530 381, 526 387, 523 391" class="pruned"/>
+      <path d="${dagM1}" class="merge"/>
+      <path d="${dagM2}" class="merge"/>
+    </g>
+    <circle r="2.8" class="m-orb m-orb-def">
+      <animateMotion dur="1.6s" repeatCount="indefinite" path="${dagM1}"/>
+    </circle>
+    <circle r="2.8" class="m-orb m-orb-def">
+      <animateMotion dur="1.6s" begin="0.45s" repeatCount="indefinite" path="${dagM2}"/>
+    </circle>
+
+    <!-- Root H0 -->
+    <g transform="translate(585,330)">
+      <circle cx="0" cy="0" r="10.5" class="dag-node dag-root"/>
+      <text class="dag-root-t" x="0" y="3.5">H₀</text>
+    </g>
+    <!-- Branch H1 (Shield) -->
+    <g transform="translate(542,362)">
+      <circle cx="0" cy="0" r="11.5" class="dag-node"/>
+      <path d="M0,-5.5 L4.5,-3.2 L4.5,1 C4.5,3.5 2.2,5 0,6 C-2.2,5 -4.5,3.5 -4.5,1 L-4.5,-3.2 Z" class="ic ic-def-sm"/>
+    </g>
+    <!-- Branch H2 (Lock) -->
+    <g transform="translate(628,362)">
+      <circle cx="0" cy="0" r="11.5" class="dag-node"/>
+      <g class="ic ic-def-sm">
+        <rect x="-3.8" y="-0.8" width="7.6" height="5.5" rx="1.2"/>
+        <path d="M-2.2,-0.8 L-2.2,-3.2 A2.2,2.2 0 0,1 2.2,-3.2 L2.2,-0.8"/>
       </g>
     </g>
+    <!-- Pruned leaf -->
+    <circle cx="520" cy="398" r="6.5" class="dag-node dag-pruned"/>
+    <!-- Merged hero node Ht -->
+    <g transform="translate(585,400)">
+      <circle cx="0" cy="0" r="18" class="dag-pulse-ring"/>
+      <circle cx="0" cy="0" r="13.5" class="dag-node dag-best"/>
+      <path d="M-4,0.5 L-1,3.5 L5,-3" class="ic ic-white"/>
+    </g>
+    <text class="dag-ht-lab" x="608" y="404">Hₜ</text>
 
+    <text class="sub-foot" x="585" y="432">Branch · merge · replay-safe</text>
+  </g>
+
+  <!-- ================= CENTER HUB: FROZEN AGENT & ARMOR ================= -->
+  <!-- Untrusted Tool Injection probe -->
+  <g class="mg" data-id="inject">
+    <g transform="translate(214,126)">
+      <rect class="inj-pill" width="94" height="24" rx="12"/>
+      <path d="M15,6 L11,12.5 L15,12.5 L12.5,18 L18.5,11 L14.5,11 Z" class="ic-fill-atk"/>
+      <text class="inj-t" x="55" y="15.5">Tool Output</text>
+    </g>
+    <path d="${injPath}" class="inj-path" marker-end="url(#m-ah-atk-sm)"/>
+    <circle r="3.6" class="m-orb m-orb-inj">
+      <animateMotion dur="2s" repeatCount="indefinite" path="${injPath}"/>
+    </circle>
+    <circle cx="294" cy="210" r="10" class="breach-ring"/>
+  </g>
+
+  <!-- Shield Deflection Choreography (Steps 2-4) -->
+  <g class="mg stage-swap" data-id="deflect">
+    <circle cx="294" cy="210" r="12" class="deflect-ripple"/>
+    <path d="${deflectPath}" class="deflect-arc"/>
+    <circle r="2.8" class="m-orb m-orb-deflect">
+      <animateMotion dur="2s" begin="1.15s" repeatCount="indefinite" path="${deflectPath}"/>
+    </circle>
+  </g>
+
+  <!-- 3 Concentric Armored Harness Rings -->
+  <g class="mg" data-id="harness-rings" transform="translate(350,272)">
+    <circle cx="0" cy="0" r="84" class="armor-ring armor-outer"/>
+    <circle cx="0" cy="0" r="62" class="armor-ring armor-mid"/>
+    <circle cx="0" cy="0" r="47" class="armor-ring armor-inner"/>
+    <!-- Tool Control pill on top rim -->
+    <g transform="translate(0,-84)">
+      <rect class="rim-pill" x="-49" y="-10.5" width="98" height="21" rx="10.5"/>
+      <g transform="translate(-35,0)" class="ic ic-def-sm">
+        <rect x="-3.8" y="-1" width="7.6" height="5.5" rx="1.2"/>
+        <path d="M-2.2,-1 L-2.2,-3.3 A2.2,2.2 0 0,1 2.2,-3.3 L2.2,-1"/>
+      </g>
+      <text class="rim-t" x="7" y="3.5">Tool Control</text>
+    </g>
+    <!-- Validators pill on bottom rim -->
+    <g transform="translate(0,62)">
+      <rect class="rim-pill" x="-44" y="-10.5" width="88" height="21" rx="10.5"/>
+      <g transform="translate(-30,0)" class="ic ic-def-sm">
+        <path d="M0,-5.2 L4.2,-3 L4.2,1 C4.2,3.4 2,5 0,5.8 C-2,5 -4.2,3.4 -4.2,1 L-4.2,-3 Z"/>
+        <path d="M-1.8,0.4 L-0.3,2 L2.2,-1.3"/>
+      </g>
+      <text class="rim-t" x="7" y="3.5">Validators</text>
+    </g>
+  </g>
+
+  <!-- Armor Lock Halo (Steps 2-4) -->
+  <g class="mg stage-swap" data-id="armor-lock" transform="translate(350,272)">
+    <circle cx="0" cy="0" r="91" class="armor-halo"/>
+    <g transform="translate(62,-62)">
+      <circle cx="0" cy="0" r="12.5" class="lock-badge"/>
+      <path d="M-4.5,0.5 L-1.2,3.8 L5,-3.2" class="lock-check"/>
+    </g>
+  </g>
+
+  <!-- Frozen LLM Core Disc -->
+  <g class="mg" data-id="core" transform="translate(350,272)">
+    <circle cx="0" cy="0" r="43" fill="url(#m-glow-ice)" class="core-frost-aura"/>
+    <circle cx="0" cy="0" r="36" class="core-disc"/>
+    <g transform="translate(0,-9)" class="ic ic-ice">
+      <path d="M0,-10.5 L0,10.5 M-9.1,-5.2 L9.1,5.2 M-9.1,5.2 L9.1,-5.2"/>
+      <path d="M-2.2,-8 L0,-5.8 L2.2,-8 M-2.2,8 L0,5.8 L2.2,8 M-7.8,-1.8 L-5,-2.9 L-5.8,-5.7 M7.8,1.8 L5,2.9 L5.8,5.7 M-7.8,1.8 L-5,2.9 L-5.8,5.7 M7.8,-1.8 L5,-2.9 L5.8,-5.7"/>
+      <circle cx="0" cy="0" r="2" class="ic-fill-ice"/>
+    </g>
+    <text class="core-t" x="0" y="16">Frozen LLM</text>
+    <text class="core-sub" x="0" y="27">weights θ</text>
+  </g>
+
+  <!-- Live Telemetry HUD Strip -->
+  <g class="mg" data-id="telemetry" transform="translate(236,380)">
+    <rect class="tel-card" width="228" height="68" rx="12"/>
+    <!-- ASR row -->
+    <text class="tel-k tel-k-atk" x="14" y="20">ASR ↓</text>
+    <rect class="tel-track" x="58" y="13.5" width="112" height="6.5" rx="3.25"/>
+    <rect class="tel-bar tel-bar-asr" x="58" y="13.5" width="112" height="6.5" rx="3.25"/>
+    <text class="tel-state tel-s-risk" x="178" y="19.5">Exposed</text>
+    <text class="tel-state tel-s-safe" x="178" y="19.5">Hardened</text>
+
+    <!-- AUR row -->
+    <text class="tel-k tel-k-util" x="14" y="39">AUR ↑</text>
+    <rect class="tel-track" x="58" y="32.5" width="112" height="6.5" rx="3.25"/>
+    <rect class="tel-bar tel-bar-aur" x="58" y="32.5" width="112" height="6.5" rx="3.25"/>
+    <text class="tel-val" x="178" y="38.5">Under atk</text>
+
+    <!-- BUR row -->
+    <text class="tel-k tel-k-util" x="14" y="58">BUR ↑</text>
+    <rect class="tel-track" x="58" y="51.5" width="112" height="6.5" rx="3.25"/>
+    <rect class="tel-bar tel-bar-bur" x="58" y="51.5" width="112" height="6.5" rx="3.25"/>
+    <text class="tel-val tel-val-ok" x="178" y="57.5">Preserved</text>
+  </g>
+
+  <!-- ================= BOTTOM BRIDGE: HARDENED HARNESS ================= -->
+  <g class="mg" data-id="n-harness">
+    <rect class="bridge-card bridge-def" x="196" y="492" width="308" height="60" rx="14"/>
+    <circle class="mn-badge mn-badge-def" cx="224" cy="522" r="16"/>
+    <g transform="translate(224,522)">
+      <path d="M0,-9.5 L8,-5.8 L8,1.2 C8,6 4,8.8 0,10.5 C-4,8.8 -8,6 -8,1.2 L-8,-5.8 Z" class="ic ic-def"/>
+      <path d="M-3.2,0.8 L-0.5,3.4 L4,-2.2" class="ic ic-def"/>
+    </g>
+    <text class="bridge-title" x="250" y="514">Hardened Harness Hₜ</text>
+    <g transform="translate(250,524)">
+      <rect class="layer-chip" x="0" y="0" width="58" height="18" rx="9"/>
+      <text class="layer-chip-t" x="29" y="12">Prompts</text>
+      <rect class="layer-chip" x="64" y="0" width="68" height="18" rx="9"/>
+      <text class="layer-chip-t" x="98" y="12">Validators</text>
+      <rect class="layer-chip" x="138" y="0" width="80" height="18" rx="9"/>
+      <text class="layer-chip-t" x="178" y="12">Tool Control</text>
+    </g>
   </g>`;
   return svg;
 }
 
 const AUTOPLAY_MS = 5000;
 const NODE_STEP: Record<string, number> = {
-  'agent-stage': 0,
-  'n-attack': 1,
+  core: 0,
+  telemetry: 0,
+  'n-prism': 1,
+  'n-payload': 1,
   'n-attacks': 1,
-  'n-defense': 2,
-  'dag-stage': 3,
+  'n-patch': 2,
+  evalset: 3,
+  dag: 3,
   'n-harness': 4,
 };
 
@@ -430,22 +677,13 @@ export function mountMethod(el: HTMLElement): void {
   });
 
   const track = h('div', { class: 'method-track', tabindex: 0, 'aria-label': 'Method step cards, scroll horizontally to browse' }, cards);
-  const hint = h('p', { class: 'method-hint' }, 'Swipe or scroll horizontally · ← → keys · click nodes on the flywheel');
+  const hint = h('p', { class: 'method-hint' }, 'Swipe or scroll horizontally · ← → keys · click modules on the diagram');
   const deck = h('div', { class: 'method-deck', style: `--dur:${AUTOPLAY_MS}ms` }, bar, rail, track, hint);
   const player = h('div', { class: 'method-player' }, stage, deck);
-  wrap.append(
-    player,
-    h(
-      'p',
-      { class: 'caption' },
-      'Paper overview diagram: ',
-      h('a', { href: `${import.meta.env.BASE_URL}figures/image.png`, target: '_blank', rel: 'noopener' }, 'Figure 2 — co-evolution pipeline (PNG)'),
-      '.',
-    ),
-  );
+  wrap.append(player);
   el.append(wrap);
 
-  // Make diagram ring nodes clickable to jump directly to their step.
+  // Make diagram modules clickable to jump directly to their step.
   for (const [id, stepIdx] of Object.entries(NODE_STEP)) {
     const g = svg.querySelector<SVGGElement>(`.mg[data-id="${id}"]`);
     if (!g) continue;
@@ -502,6 +740,7 @@ export function mountMethod(el: HTMLElement): void {
       g.classList.toggle('on', on.has(g.dataset.id!));
     });
     svg.dataset.tone = s.tone;
+    svg.dataset.step = String(i);
     cards.forEach((c, k) => c.classList.toggle('active', k === i));
     segs.forEach((seg, k) => {
       seg.classList.toggle('active', k === i);
@@ -550,7 +789,7 @@ export function mountMethod(el: HTMLElement): void {
     { passive: true },
   );
 
-  // Keep the active slide aligned whenever the track resizes (window resize, orientation change).
+  // Keep the active slide aligned whenever the track resizes.
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => {
       progUntil = performance.now() + 250;
@@ -563,7 +802,6 @@ export function mountMethod(el: HTMLElement): void {
   playBtn.addEventListener('click', () => {
     wantPlay = !wantPlay;
     if (wantPlay) {
-      // Clear focus-pause briefly so clicking Play starts immediately.
       focused = false;
       hovering = false;
     }

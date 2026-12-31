@@ -338,8 +338,8 @@
 /* ---------- method horizontal player ---------- */
 .method-player {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
-  gap: clamp(20px, 3.5vw, 48px);
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.86fr);
+  gap: clamp(20px, 3vw, 40px);
   align-items: center;
 }
 .method-stage {
@@ -347,7 +347,7 @@
 }
 .method-svg {
   width: 100%;
-  max-width: 540px;
+  max-width: 680px;
   height: auto;
   margin: 0 auto;
   display: block;
@@ -360,10 +360,12 @@
 .method-svg .mg.is-clickable:focus {
   outline: none;
 }
-.method-svg .mg.is-clickable:focus-visible .mn-card,
-.method-svg .mg.is-clickable:focus-visible .core-disc {
+.method-svg .mg.is-clickable:focus-visible .sub-card,
+.method-svg .mg.is-clickable:focus-visible .bridge-card,
+.method-svg .mg.is-clickable:focus-visible .core-disc,
+.method-svg .mg.is-clickable:focus-visible .tel-card {
   stroke: var(--util);
-  stroke-width: 2.5;
+  stroke-width: 2.2;
 }
 .method-deck {
   min-width: 0;
@@ -593,93 +595,35 @@ pre.ex.def {
   opacity: 0.8;
 }
 
-/* diagram */
-.m-track {
-  fill: none;
+/* ---------- method architectural blueprint ---------- */
+.bp-frame {
+  fill: var(--bg-elev);
   stroke: var(--line);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 7;
-  opacity: 0.7;
+  stroke-width: 1.25;
+}
+.bp-dot {
+  fill: var(--line-strong);
+  opacity: 0.42;
+}
+.bp-zone {
+  stroke: none;
+}
+.bp-zone-atk {
+  fill: color-mix(in srgb, var(--atk) 3.5%, transparent);
+}
+.bp-zone-def {
+  fill: color-mix(in srgb, var(--def) 3.8%, transparent);
 }
 .m-phase {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-}
-.m-arc {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-  transition: stroke-width 0.35s ease, opacity 0.35s ease;
-}
-.m-arc-atk {
-  stroke: var(--atk);
-}
-.m-arc-def {
-  stroke: var(--def);
-}
-.mg.on .m-arc {
-  stroke-width: 3.8;
-}
-.m-flow {
-  fill: none;
-  stroke-width: 3.8;
-  stroke-linecap: round;
-  stroke-dasharray: 7 15;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.m-flow-atk {
-  stroke: color-mix(in srgb, var(--atk) 40%, var(--bg-elev));
-}
-.m-flow-def {
-  stroke: color-mix(in srgb, var(--def) 40%, var(--bg-elev));
-}
-.mg.on .m-flow {
-  opacity: 0.9;
-  animation: m-flow-run 1.3s linear infinite;
-}
-@keyframes m-flow-run {
-  from {
-    stroke-dashoffset: 22;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.m-spin {
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: 1.8;
-  stroke-dasharray: 16 1266;
-  opacity: 0.75;
-}
-.mg[data-id='spin'] {
-  opacity: 0;
-}
-.mg[data-id='spin'].on {
-  opacity: 1;
-}
-.mg[data-id='spin'].on .m-spin {
-  animation: m-spin 5s linear infinite;
-  transform-origin: 300px 270px;
-}
-@keyframes m-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mg.on .m-flow,
-  .mg[data-id='spin'].on .m-spin {
-    animation: none;
-  }
+  letter-spacing: 0.09em;
 }
 
-/* Base visibility & crisp inactive legibility */
+/* Base visibility — keep entire blueprint crisp & readable while highlighting active phase */
 .mg {
-  opacity: 0.46;
+  opacity: 0.56;
   transition: opacity 0.38s ease, filter 0.38s ease;
 }
 .mg.on {
@@ -694,57 +638,326 @@ pre.ex.def {
   pointer-events: auto;
 }
 
-/* Outer stations */
-.mn-card {
+/* Outer clockwise bus & flowing packets */
+.m-arc {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: stroke-width 0.35s ease, opacity 0.35s ease;
+}
+.m-arc-atk {
+  stroke: var(--atk);
+}
+.m-arc-def {
+  stroke: var(--def);
+}
+.mg.on .m-arc {
+  stroke-width: 3.3;
+}
+.m-flow {
+  fill: none;
+  stroke-width: 3.3;
+  stroke-linecap: round;
+  stroke-dasharray: 6 14;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.m-flow-atk {
+  stroke: color-mix(in srgb, var(--atk) 38%, var(--bg-elev));
+}
+.m-flow-def {
+  stroke: color-mix(in srgb, var(--def) 38%, var(--bg-elev));
+}
+.mg.on .m-flow {
+  opacity: 0.92;
+  animation: m-flow-run 1.15s linear infinite;
+}
+@keyframes m-flow-run {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Signal orbs traveling along native SVG animateMotion paths */
+.m-orb {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.mg.on .m-orb {
+  opacity: 1;
+}
+.m-orb-atk,
+.m-orb-inj {
+  fill: var(--atk);
+  stroke: var(--bg-elev);
+  stroke-width: 1.4;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--atk) 70%, transparent));
+}
+.m-orb-def {
+  fill: var(--def);
+  stroke: var(--bg-elev);
+  stroke-width: 1.4;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--def) 70%, transparent));
+}
+.m-orb-deflect {
+  fill: var(--def);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--def) 70%, transparent));
+}
+.m-orb-comet {
+  fill: var(--def);
+  stroke: var(--bg-elev);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--def) 75%, transparent));
+}
+.m-orb-comet-trail {
+  fill: var(--atk);
+  stroke: var(--bg-elev);
+  stroke-width: 1.3;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--atk) 75%, transparent));
+}
+
+/* Step 5 full-loop track */
+.m-spin-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--def) 35%, var(--atk));
+  stroke-width: 2;
+  stroke-dasharray: 28 1800;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.mg[data-id='spin'].on .m-spin-track {
+  opacity: 0.75;
+  animation: m-comet-run 5.2s linear infinite;
+}
+@keyframes m-comet-run {
+  from {
+    stroke-dashoffset: 1828;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Cross-wing feedback pipes */
+.pipe-line {
+  fill: none;
+  stroke-width: 1.9;
+  stroke-dasharray: 4 3.5;
+  stroke-linecap: round;
+}
+.pipe-atk {
+  stroke: var(--atk);
+}
+.pipe-def {
+  stroke: var(--def);
+}
+.mg.on .pipe-line {
+  animation: m-pipe-dash 1.2s linear infinite;
+}
+@keyframes m-pipe-dash {
+  from {
+    stroke-dashoffset: 15;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pipe-lab {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.pipe-lab-atk {
+  fill: var(--atk-ink);
+}
+.pipe-lab-def {
+  fill: var(--def-ink);
+}
+
+/* Wing containers & module cards */
+.wing-box {
+  fill: color-mix(in srgb, var(--bg-elev) 60%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+.wing-atk {
+  stroke: color-mix(in srgb, var(--atk) 34%, var(--line));
+}
+.wing-def {
+  stroke: color-mix(in srgb, var(--def) 36%, var(--line));
+}
+.wing-conn {
+  fill: none;
+  stroke-width: 1.8;
+}
+.conn-atk {
+  stroke: var(--atk);
+}
+.conn-def {
+  stroke: var(--def);
+}
+.sub-card,
+.bridge-card {
   fill: var(--bg-elev);
   stroke: var(--line-strong);
-  stroke-width: 1.5;
-  transition: fill 0.35s ease, stroke 0.35s ease, stroke-width 0.35s ease, filter 0.35s ease;
+  stroke-width: 1.35;
+  transition: fill 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease, filter 0.32s ease;
 }
-.mn-atk .mn-card {
-  stroke: color-mix(in srgb, var(--atk) 55%, var(--line));
+.mod-atk .sub-card {
+  stroke: color-mix(in srgb, var(--atk) 42%, var(--line));
 }
-.mn-def .mn-card {
-  stroke: color-mix(in srgb, var(--def) 55%, var(--line));
+.mod-def .sub-card,
+.bridge-def {
+  stroke: color-mix(in srgb, var(--def) 44%, var(--line));
 }
-.mn.on.mn-atk .mn-card {
-  fill: color-mix(in srgb, var(--atk-soft) 65%, var(--bg-elev));
+.mod-atk.on .sub-card {
+  fill: color-mix(in srgb, var(--atk-soft) 42%, var(--bg-elev));
   stroke: var(--atk);
-  stroke-width: 2;
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--atk) 16%, transparent));
+  stroke-width: 1.85;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--atk) 14%, transparent));
 }
-.mn.on.mn-def .mn-card {
-  fill: color-mix(in srgb, var(--def-soft) 65%, var(--bg-elev));
+.mod-def.on .sub-card,
+.mg.on .bridge-def {
+  fill: color-mix(in srgb, var(--def-soft) 42%, var(--bg-elev));
   stroke: var(--def);
-  stroke-width: 2;
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--def) 16%, transparent));
+  stroke-width: 1.85;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--def) 14%, transparent));
 }
-.mn.is-clickable:hover .mn-card {
-  stroke-width: 2;
+.mg.is-clickable:hover .sub-card,
+.mg.is-clickable:hover .bridge-card,
+.mg.is-clickable:hover .tel-card {
+  stroke-width: 1.9;
+}
+.sub-h {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+  letter-spacing: -0.01em;
+}
+.sub-foot {
+  font-size: 9px;
+  font-weight: 500;
+  text-anchor: middle;
+  fill: var(--ink-3);
+}
+.bridge-kicker {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: var(--ink-3);
+}
+.bridge-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+  letter-spacing: -0.01em;
+}
+.bridge-plus {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--ink-3);
+}
+
+/* Badges & mini tags */
+.mini-tag {
+  stroke-width: 1;
+}
+.mini-tag-atk {
+  fill: var(--atk-soft);
+  stroke: color-mix(in srgb, var(--atk) 38%, transparent);
+}
+.mini-tag-def {
+  fill: var(--def-soft);
+  stroke: color-mix(in srgb, var(--def) 40%, transparent);
+}
+.mini-tag-t {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.mini-tag-t-atk {
+  fill: var(--atk-ink);
+}
+.mini-tag-t-def {
+  fill: var(--def-ink);
 }
 .mn-badge {
   stroke-width: 1.4;
-}
-.mn-badge-atk {
-  fill: var(--atk-soft);
-  stroke: color-mix(in srgb, var(--atk) 45%, transparent);
 }
 .mn-badge-def {
   fill: var(--def-soft);
   stroke: color-mix(in srgb, var(--def) 45%, transparent);
 }
-.mn-t {
-  font-size: 13px;
+.layer-chip {
+  fill: var(--def-soft);
+  stroke: color-mix(in srgb, var(--def) 32%, transparent);
+  stroke-width: 1;
+}
+.layer-chip-t {
+  font-size: 9px;
   font-weight: 650;
   text-anchor: middle;
-  fill: var(--ink);
-  letter-spacing: -0.01em;
+  fill: var(--def-ink);
 }
-.mn-s {
+
+/* Top bridge attack & eval suite chips */
+.chip-box {
+  stroke-width: 1.25;
+}
+.chip-atk {
+  fill: var(--atk-soft);
+  stroke: color-mix(in srgb, var(--atk) 55%, transparent);
+}
+.chip-rep {
+  fill: var(--def-soft);
+  stroke: color-mix(in srgb, var(--def) 45%, transparent);
+}
+.chip-shd {
+  fill: var(--bg-inset);
+  stroke: var(--def);
+  stroke-dasharray: 3.5 2;
+}
+.chip-t {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 700;
   text-anchor: middle;
-  fill: var(--ink-3);
+}
+.chip-t-atk {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 11px;
+  fill: var(--atk-ink);
+}
+.chip-t-def {
+  fill: var(--def-ink);
+}
+.mg.on .atk-c1 {
+  animation: chip-pop 1.8s ease-in-out infinite;
+}
+.mg.on .atk-c2 {
+  animation: chip-pop 1.8s ease-in-out 0.3s infinite;
+}
+.mg.on .atk-c3 {
+  animation: chip-pop 1.8s ease-in-out 0.6s infinite;
+}
+@keyframes chip-pop {
+  0%,
+  100% {
+    filter: none;
+  }
+  45% {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--atk) 48%, transparent));
+  }
 }
 
 /* Vector icons */
@@ -757,6 +970,10 @@ pre.ex.def {
 .ic-atk {
   stroke: var(--atk);
 }
+.ic-atk-sm {
+  stroke: var(--atk);
+  stroke-width: 1.5;
+}
 .ic-def {
   stroke: var(--def);
 }
@@ -766,15 +983,11 @@ pre.ex.def {
 }
 .ic-ice {
   stroke: var(--util);
-  stroke-width: 1.65;
-}
-.ic-muted {
-  stroke: var(--ink-2);
-  stroke-width: 1.5;
+  stroke-width: 1.55;
 }
 .ic-white {
   stroke: #ffffff;
-  stroke-width: 1.6;
+  stroke-width: 1.8;
 }
 .ic-fill-atk {
   fill: var(--atk);
@@ -785,186 +998,195 @@ pre.ex.def {
   stroke: none;
 }
 
-/* Attack Prism & Defense Patch Diff icons */
+/* Prism Strategy & Payload Refiner internals */
 .prism-in {
   stroke: var(--ink-3);
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linecap: round;
 }
 .prism-tri {
   fill: var(--atk-soft);
   stroke: var(--atk);
-  stroke-width: 1.75;
+  stroke-width: 1.65;
   stroke-linejoin: round;
 }
 .prism-ray {
   stroke: var(--atk);
-  stroke-width: 1.65;
+  stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-dasharray: 4 3;
   fill: none;
 }
-.shield-fill {
-  fill: var(--def-soft);
-  stroke: var(--def);
+.mg.on .prism-ray {
+  animation: m-pipe-dash 1.1s linear infinite;
+}
+.pbar-track {
+  fill: var(--bg-inset);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.pbar-fill {
+  fill: color-mix(in srgb, var(--atk) 24%, transparent);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.mg.on .pbar-1 {
+  animation: pbar-breathe 2.2s ease-in-out infinite;
+}
+.mg.on .pbar-2 {
+  animation: pbar-breathe 2.2s ease-in-out 0.35s infinite;
+}
+.mg.on .pbar-3 {
+  animation: pbar-breathe 2.2s ease-in-out 0.7s infinite;
+}
+@keyframes pbar-breathe {
+  0%,
+  100% {
+    transform: scaleX(0.84);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+.pbar-t {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--atk-ink);
+}
+.code-box {
+  fill: var(--bg-inset);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.code-atk {
+  stroke: color-mix(in srgb, var(--atk) 28%, var(--line));
+}
+.code-mono {
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  font-weight: 600;
+}
+.code-muted {
+  fill: var(--ink-3);
+}
+.code-atk-t {
+  fill: var(--atk-ink);
+}
+.payload-hl {
+  fill: var(--atk-soft);
+  stroke: color-mix(in srgb, var(--atk) 38%, transparent);
+  stroke-width: 1;
+}
+.mg.on .payload-hl {
+  animation: hl-shimmer 2s ease-in-out infinite;
+}
+@keyframes hl-shimmer {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.sub-strip {
+  fill: var(--bg-inset);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.strip-atk {
+  fill: color-mix(in srgb, var(--atk-soft) 50%, var(--bg-elev));
+  stroke: color-mix(in srgb, var(--atk) 32%, transparent);
+}
+.spark {
+  fill: none;
   stroke-width: 1.75;
+  stroke-linecap: round;
   stroke-linejoin: round;
+}
+.spark-atk {
+  stroke: var(--atk);
+}
+.strip-t {
+  font-family: var(--font-mono);
+  font-size: 8.6px;
+  font-weight: 700;
+}
+.strip-t-atk {
+  fill: var(--atk-ink);
+}
+
+/* Harness Patcher D.1 / D.2 internals */
+.patch-row {
+  fill: var(--bg-inset);
+  stroke: color-mix(in srgb, var(--def) 24%, var(--line));
+  stroke-width: 1;
+}
+.stage-badge {
+  fill: var(--def-soft);
+  stroke: color-mix(in srgb, var(--def) 42%, transparent);
+  stroke-width: 1;
+}
+.stage-badge-t {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 750;
+  text-anchor: middle;
+  fill: var(--def-ink);
+}
+.patch-name {
+  font-size: 9.8px;
+  font-weight: 700;
+  fill: var(--ink);
 }
 .diff-plus {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   fill: var(--def);
 }
-.diff-minus {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  fill: var(--atk);
-}
 .diff-bar {
   fill: color-mix(in srgb, var(--def) 45%, transparent);
+  transform-box: fill-box;
+  transform-origin: left center;
 }
 .diff-bar.strong {
   fill: var(--def);
 }
-.diff-bar.del {
-  fill: color-mix(in srgb, var(--atk) 42%, transparent);
+.mg.on .diff-sweep-1 {
+  animation: diff-pulse 2.4s ease-in-out infinite;
+}
+.mg.on .diff-sweep-2 {
+  animation: diff-pulse 2.4s ease-in-out 0.35s infinite;
+}
+.mg.on .diff-sweep-3 {
+  animation: diff-pulse 2.4s ease-in-out 0.7s infinite;
+}
+@keyframes diff-pulse {
+  0%,
+  100% {
+    transform: scaleX(0.76);
+    opacity: 0.75;
+  }
+  45%,
+  65% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
 }
 
-/* Center Stage A: Armored Agent + Frozen LLM */
-.armor-ring {
-  fill: color-mix(in srgb, var(--def) 5%, transparent);
-  stroke: var(--def);
-  stroke-width: 1.6;
-}
-.armor-outer {
-  stroke-dasharray: 6 4;
-}
-.armor-mid {
-  fill: color-mix(in srgb, var(--def) 7%, transparent);
-}
-.rim-pill {
-  fill: var(--bg);
-  stroke: color-mix(in srgb, var(--def) 60%, var(--line));
-  stroke-width: 1.3;
-}
-.rim-t {
-  font-size: 10px;
-  font-weight: 600;
-  text-anchor: middle;
-  fill: var(--def-ink);
-}
-.core-disc {
-  fill: var(--bg-elev);
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.08));
-}
-.core-t {
-  font-size: 11px;
-  font-weight: 700;
-  text-anchor: middle;
-  fill: var(--ink);
-  letter-spacing: -0.01em;
-}
-.inj-path {
-  fill: none;
-  stroke: var(--atk);
-  stroke-width: 2;
-  stroke-dasharray: 4 3;
-  stroke-linecap: round;
-}
-.inj-pill {
-  fill: var(--atk-soft);
-  stroke: var(--atk);
-  stroke-width: 1.4;
-  stroke-dasharray: 4 2;
-}
-.inj-t {
-  font-size: 10px;
-  font-weight: 650;
-  text-anchor: middle;
-  fill: var(--atk-ink);
-}
-.armor-halo {
-  fill: none;
-  stroke: var(--def);
-  stroke-width: 2.5;
-  opacity: 0.28;
-}
-.lock-badge {
-  fill: var(--def);
-  stroke: var(--bg);
-  stroke-width: 2.5;
-  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--def) 35%, transparent));
-}
-.lock-check {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Center Stage B: DefDAG + Evaluation Suite */
-.ev {
-  stroke-width: 1.4;
-}
-.ev-new {
-  fill: var(--atk-soft);
-  stroke: var(--atk);
-}
-.ev-rep {
-  fill: var(--bg-elev);
-  stroke: var(--line-strong);
-}
-.ev-shd {
-  fill: var(--bg-elev);
-  stroke: var(--line-strong);
-  stroke-dasharray: 3.5 2.5;
-}
-.ev-t {
-  font-size: 10px;
-  font-weight: 650;
-  text-anchor: middle;
-  fill: var(--ink-2);
-}
-.ev-t-atk {
-  fill: var(--atk-ink);
-}
-.ev-drop {
-  fill: none;
-  stroke: var(--def);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.dag-bg {
-  fill: var(--bg-elev);
-  stroke: var(--def);
-  stroke-width: 1.75;
-  filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--def) 12%, transparent));
-}
-.dag-title {
-  text-anchor: middle;
-  font-size: 11.5px;
-}
-.dag-title-b {
-  font-weight: 700;
-  fill: var(--def-ink);
-}
-.dag-title-s {
-  font-weight: 500;
-  fill: var(--ink-3);
-}
+/* DefDAG Lineage internals */
 .dag-edges path {
   fill: none;
   stroke: color-mix(in srgb, var(--def) 55%, var(--line));
-  stroke-width: 1.8;
+  stroke-width: 1.65;
   stroke-linecap: round;
 }
 .dag-edges path.merge {
   stroke: var(--def);
-  stroke-width: 2.2;
+  stroke-width: 2.1;
 }
 .dag-edges path.pruned {
   stroke: var(--line-strong);
@@ -973,7 +1195,7 @@ pre.ex.def {
 .dag-node {
   fill: var(--bg-elev);
   stroke: var(--def);
-  stroke-width: 1.75;
+  stroke-width: 1.65;
 }
 .dag-root {
   stroke: var(--ink-3);
@@ -981,43 +1203,340 @@ pre.ex.def {
 .dag-root-t {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   text-anchor: middle;
   fill: var(--ink-2);
 }
 .dag-pruned {
   stroke: var(--line-strong);
-  stroke-dasharray: 3 2;
+  stroke-dasharray: 2.5 2;
   opacity: 0.55;
-}
-.dag-best-halo {
-  fill: color-mix(in srgb, var(--def) 16%, transparent);
-  stroke: none;
 }
 .dag-best {
   fill: var(--def);
   stroke: var(--bg-elev);
   stroke-width: 2;
 }
-.dag-pill {
-  fill: var(--def-soft);
-  stroke: color-mix(in srgb, var(--def) 40%, transparent);
-  stroke-width: 1;
+.dag-pulse-ring {
+  fill: color-mix(in srgb, var(--def) 16%, transparent);
+  stroke: var(--def);
+  stroke-width: 1.2;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.dag-pill-t {
+.mg.on .dag-pulse-ring {
+  animation: ring-ping 2.1s ease-out infinite;
+}
+.dag-ht-lab {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--def-ink);
+}
+
+/* Center Hub: Armored Agent + Frozen LLM + Injection / Deflection */
+.armor-ring {
+  fill: color-mix(in srgb, var(--def) 4.5%, transparent);
+  stroke: var(--def);
+  stroke-width: 1.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-width 0.35s ease, fill 0.35s ease;
+}
+.armor-outer {
+  stroke-dasharray: 6 4;
+  animation: armor-ccw 28s linear infinite;
+}
+.armor-mid {
+  fill: color-mix(in srgb, var(--def) 6.5%, transparent);
+}
+.armor-inner {
+  fill: none;
+  stroke: color-mix(in srgb, var(--def) 55%, var(--line));
+  stroke-width: 1.1;
+  stroke-dasharray: 2 5;
+  animation: armor-cw 36s linear infinite;
+}
+.method-svg[data-step='4'] .armor-outer {
+  animation-duration: 14s;
+}
+.method-svg[data-step='2'] .armor-mid,
+.method-svg[data-step='3'] .armor-mid,
+.method-svg[data-step='4'] .armor-mid {
+  stroke-width: 2.1;
+  fill: color-mix(in srgb, var(--def) 10%, transparent);
+}
+@keyframes armor-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes armor-cw {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.rim-pill {
+  fill: var(--bg-elev);
+  stroke: color-mix(in srgb, var(--def) 58%, var(--line));
+  stroke-width: 1.25;
+}
+.rim-t {
   font-size: 9.5px;
   font-weight: 650;
   text-anchor: middle;
   fill: var(--def-ink);
 }
+.core-frost-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: frost-breathe 3.8s ease-in-out infinite;
+}
+@keyframes frost-breathe {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+.core-disc {
+  fill: var(--bg-elev);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.08));
+}
+.core-t {
+  font-size: 10px;
+  font-weight: 750;
+  text-anchor: middle;
+  fill: var(--ink);
+  letter-spacing: -0.01em;
+}
+.core-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 8.8px;
+  text-anchor: middle;
+  fill: var(--ink-3);
+}
+.inj-path {
+  fill: none;
+  stroke: var(--atk);
+  stroke-width: 1.85;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+}
+.mg.on .inj-path {
+  animation: m-pipe-dash 1.2s linear infinite;
+}
+.inj-pill {
+  fill: var(--atk-soft);
+  stroke: var(--atk);
+  stroke-width: 1.3;
+}
+.inj-t {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--atk-ink);
+}
+.breach-ring {
+  fill: none;
+  stroke: var(--atk);
+  stroke-width: 1.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.method-svg[data-step='0'] .breach-ring,
+.method-svg[data-step='1'] .breach-ring {
+  animation: ring-ping 2s ease-out infinite;
+}
+.deflect-ripple {
+  fill: none;
+  stroke: var(--def);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.mg.on .deflect-ripple {
+  animation: ring-ping 2s ease-out 0.9s infinite;
+}
+.deflect-arc {
+  fill: none;
+  stroke: var(--def);
+  stroke-width: 1.75;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+}
+@keyframes ring-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+.armor-halo {
+  fill: none;
+  stroke: var(--def);
+  stroke-width: 2.5;
+  opacity: 0.3;
+}
+.lock-badge {
+  fill: var(--def);
+  stroke: var(--bg-elev);
+  stroke-width: 2.2;
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--def) 35%, transparent));
+}
+.lock-check {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
-@media (max-width: 920px) {
+/* Live Telemetry HUD Strip (reacts smoothly to active step) */
+.tel-card {
+  fill: var(--bg-elev);
+  stroke: var(--line-strong);
+  stroke-width: 1.25;
+}
+.tel-k {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 750;
+}
+.tel-k-atk {
+  fill: var(--atk);
+}
+.tel-k-util {
+  fill: var(--util);
+}
+.tel-track {
+  fill: var(--bg-inset);
+}
+.tel-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tel-bar-asr {
+  fill: var(--atk);
+  transform: scaleX(0.82);
+}
+.tel-bar-aur {
+  fill: var(--util);
+  transform: scaleX(0.56);
+}
+.tel-bar-bur {
+  fill: var(--def);
+  transform: scaleX(0.86);
+}
+.tel-state {
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  font-weight: 700;
+  transition: opacity 0.35s ease;
+}
+.tel-s-risk {
+  fill: var(--atk-ink);
+  opacity: 1;
+}
+.tel-s-safe {
+  fill: var(--def-ink);
+  opacity: 0;
+}
+.tel-val {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  fill: var(--ink-3);
+}
+.tel-val-ok {
+  fill: var(--def-ink);
+}
+/* Step-driven telemetry animations */
+.method-svg[data-step='0'] .tel-bar-asr {
+  transform: scaleX(0.82);
+}
+.method-svg[data-step='1'] .tel-bar-asr {
+  transform: scaleX(0.92);
+}
+.method-svg[data-step='1'] .tel-bar-aur {
+  transform: scaleX(0.46);
+}
+.method-svg[data-step='2'] .tel-bar-asr {
+  transform: scaleX(0.16);
+}
+.method-svg[data-step='2'] .tel-bar-aur {
+  transform: scaleX(0.66);
+}
+.method-svg[data-step='3'] .tel-bar-asr {
+  transform: scaleX(0.12);
+}
+.method-svg[data-step='3'] .tel-bar-aur {
+  transform: scaleX(0.7);
+}
+.method-svg[data-step='4'] .tel-bar-asr {
+  transform: scaleX(0.09);
+}
+.method-svg[data-step='4'] .tel-bar-aur {
+  transform: scaleX(0.74);
+}
+.method-svg[data-step='2'] .tel-s-risk,
+.method-svg[data-step='3'] .tel-s-risk,
+.method-svg[data-step='4'] .tel-s-risk {
+  opacity: 0;
+}
+.method-svg[data-step='2'] .tel-s-safe,
+.method-svg[data-step='3'] .tel-s-safe,
+.method-svg[data-step='4'] .tel-s-safe {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-orb,
+  .breach-ring,
+  .deflect-ripple {
+    display: none !important;
+  }
+  .mg.on .m-flow,
+  .mg.on .pipe-line,
+  .mg.on .prism-ray,
+  .mg.on .inj-path,
+  .mg.on .atk-chip,
+  .mg.on .pbar-fill,
+  .mg.on .payload-hl,
+  .mg.on .diff-bar,
+  .mg.on .dag-pulse-ring,
+  .mg[data-id='spin'].on .m-spin-track,
+  .armor-outer,
+  .armor-inner,
+  .core-frost-aura {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 960px) {
   .method-player {
     display: block;
   }
   .method-svg {
-    max-width: 400px;
+    max-width: 560px;
     margin: 0 auto 18px;
   }
   .step {

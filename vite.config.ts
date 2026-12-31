@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 // Only figures actually referenced by the built site are kept in dist/figures/.
 // Source assets in public/figures/ remain untouched in the repository.
-const KEEP_FIGURES = new Set(['image.png']);
+const KEEP_FIGURES = new Set<string>();
 
 function pruneUnusedFigures(): Plugin {
   let outDir = 'dist';
