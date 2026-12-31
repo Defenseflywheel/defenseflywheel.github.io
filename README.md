@@ -31,9 +31,9 @@ BASE_PATH=/defenseflywheel-page/ npm run build && npx vite preview --base /defen
 
 1. Push this repository to GitHub (default branch `main`).
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Each push to `main` runs `.github/workflows/deploy.yml`, which builds with `BASE_PATH=/<repo-name>/` and publishes `dist/` to `https://<user>.github.io/<repo-name>/`.
+3. Each push to `main` runs `.github/workflows/deploy.yml`, which automatically sets `BASE_PATH=/` for `*.github.io` user/organization root sites (published at `https://<org>.github.io/`) or `BASE_PATH=/<repo-name>/` for project sub-path sites (published at `https://<user>.github.io/<repo-name>/`).
 
-For a user/organization site (`<user>.github.io`) or a custom domain, set `BASE_PATH: /` in the workflow.
+For a custom domain on a non-`.github.io` repository, set `BASE_PATH: /` explicitly in the workflow.
 
 The default build (`BASE_PATH` unset) uses relative asset URLs (`./`), so `dist/` also works from any static host or sub-folder.
 
