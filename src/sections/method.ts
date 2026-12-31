@@ -1,8 +1,7 @@
-// 01 · Method — sticky scrollytelling flywheel explaining one co-evolution round (§3).
+// 01 · Method — interactive horizontal flywheel player explaining one co-evolution round (§3).
 import { h } from '../lib/dom';
 import { arc } from '../lib/flywheel';
 import { sectionHead } from '../lib/section';
-import { main } from '../data';
 
 interface Step {
   key: string;
@@ -210,7 +209,7 @@ const STEPS: Step[] = [
   },
   {
     key: 'recurse',
-    tag: 'Recursion',
+    tag: 'Closing the loop',
     tone: 'neutral',
     title: 'The hardened harness becomes the next target',
     body: [
@@ -219,11 +218,9 @@ const STEPS: Step[] = [
         {},
         'The selected ',
         m('H<sub>t</sub>'),
-        ' is handed back to the attacker, which now has to find failures in a stronger harness. Alternating the two objectives forms a ',
-        h('b', {}, 'recursive hardening loop'),
-        ' over executable harnesses, with the LLM frozen throughout.',
+        ' is handed back to the attacker, which now has to find failures in a stronger harness. Alternating the two objectives continuously hardens the executable harness across rounds while keeping the LLM frozen.',
       ),
-      h('p', {}, 'Scroll on to watch five real rounds of this loop with GPT-4o.'),
+      h('p', {}, 'Continue below to watch five real rounds of this loop with GPT-4o.'),
     ],
     on: ['arc-atk', 'arc-def', 'n-harness', 'n-pop', 'core', 'spin'],
   },
@@ -320,8 +317,18 @@ function diagram(): SVGSVGElement {
   return svg;
 }
 
+const AUTOPLAY_MS = 5000;
+const NODE_STEP: Record<string, number> = {
+  core: 0,
+  'n-pop': 1,
+  'n-strat': 2,
+  'n-pay': 3,
+  'n-harness': 4,
+  'n-pri': 5,
+  'n-pat': 5,
+};
+
 export function mountMethod(el: HTMLElement): void {
-  const models = main.evaluation_protocol.models;
   const wrap = h('div', { class: 'wrap-wide' });
   wrap.append(
     sectionHead(
@@ -329,74 +336,226 @@ export function mountMethod(el: HTMLElement): void {
       '01',
       'Method',
       'One round of the flywheel',
-      'DefenseFlywheel frames attack evolution and defense synthesis as two constrained optimization problems, and uses LLM-based proposers to search each space. Scroll through one round.',
+      'DefenseFlywheel frames attack evolution and defense synthesis as two constrained optimization problems, using LLM-based proposers to search each space. Step, swipe, or play through one round.',
     ),
   );
 
   const svg = diagram();
-  const stage = h('div', { class: 'scrolly-stage' }, h('div', { class: 'scrolly-sticky' }, svg as unknown as HTMLElement, h('div', { class: 'scrolly-dots', 'aria-hidden': 'true' })));
-  const dots = stage.querySelector('.scrolly-dots') as HTMLElement;
+  const stage = h('div', { class: 'method-stage' }, svg as unknown as HTMLElement);
+
+  const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous step' }, '←') as HTMLButtonElement;
+  const playBtn = h('button', { type: 'button', class: 'btn step-btn method-play', 'aria-label': 'Pause autoplay' }, '❚❚ Pause') as HTMLButtonElement;
+  const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next step' }, '→') as HTMLButtonElement;
+  const counter = h('span', { class: 'method-counter mono' }, `01 / ${String(STEPS.length).padStart(2, '0')}`);
+  const phasePill = h('span', { class: 'pill method-phase-pill' }, STEPS[0].tag);
+
+  const bar = h(
+    'div',
+    { class: 'method-bar' },
+    h('div', { class: 'method-btns' }, prevBtn, playBtn, nextBtn),
+    h('div', { class: 'method-meta' }, phasePill, counter),
+  );
+
+  const rail = h('div', { class: 'method-rail', role: 'tablist', 'aria-label': 'Method steps' });
+  const segs: HTMLButtonElement[] = [];
   const cards = STEPS.map((s, i) => {
-    const dot = h('button', { type: 'button', class: 'sdot', 'aria-label': `Go to step ${i + 1}: ${s.title}`, tabindex: -1 });
-    dots.append(dot);
-    const card = h(
+    const seg = h(
+      'button',
+      {
+        type: 'button',
+        role: 'tab',
+        class: `mseg mseg-${s.tone}`,
+        'aria-selected': String(i === 0),
+        'aria-label': `Step ${i + 1}: ${s.title}`,
+        title: `${String(i + 1).padStart(2, '0')} · ${s.title}`,
+      },
+      h('span', { class: 'mseg-fill' }),
+    ) as HTMLButtonElement;
+    seg.addEventListener('click', () => goTo(i, true));
+    segs.push(seg);
+    rail.append(seg);
+
+    return h(
       'article',
       { class: `step step-${s.tone}`, 'data-i': i, id: `method-${s.key}` },
       h('div', { class: 'step-tag mono' }, h('span', {}, String(i + 1).padStart(2, '0')), s.tag),
       h('h3', {}, s.title),
       s.body,
     );
-    dot.addEventListener('click', () => card.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-    return card;
   });
-  const steps = h('div', { class: 'scrolly-steps' }, cards);
-  const scrolly = h('div', { class: 'scrolly' }, stage, steps);
-  wrap.append(scrolly);
 
-  const setStep = (i: number) => {
-    const on = new Set(STEPS[i].on);
-    svg.querySelectorAll<SVGGElement>('.mg').forEach((g) => {
-      const id = g.dataset.id!;
-      g.classList.toggle('on', on.has(id));
-    });
-    svg.dataset.tone = STEPS[i].tone;
-    cards.forEach((c, k) => c.classList.toggle('active', k === i));
-    dots.querySelectorAll('.sdot').forEach((d, k) => d.classList.toggle('on', k === i));
-  };
-  setStep(0);
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) if (e.isIntersecting) setStep(Number((e.target as HTMLElement).dataset.i));
-    },
-    { rootMargin: '-48% 0px -48% 0px' },
-  );
-  cards.forEach((c) => io.observe(c));
-
-  // Setup facts (§4.1, App. A).
-  const facts: [string, string][] = [
-    ['Benchmark', 'AgentDojo (Workspace, Slack, Banking, Travel); evolution on Banking'],
-    ['Victim LLMs', models.join(', ')],
-    ['Baselines', 'Delimiting, PI Detector, Repeat Prompt, Tool Filter, MELON, Task Shield, PIGuard, PROGENT'],
-    ['Training set', '20 malicious + 16 benign Banking cases'],
-    ['Budget', '5 co-evolution rounds'],
-    ['Attack loops', '5 refinement cycles × 3 candidates (strategy & payload); top-5 attacks kept per round'],
-    ['Defense loops', '3 refinement cycles each (principle & pattern); 5 replayed + 5 shadow attacks'],
-    ['Proposers', 'Claude Sonnet 4.6 via Claude Code SDK (strategies, patches); GPT-5 payload mutator'],
-  ];
+  const track = h('div', { class: 'method-track', tabindex: 0, 'aria-label': 'Method step cards, scroll horizontally to browse' }, cards);
+  const hint = h('p', { class: 'method-hint' }, 'Swipe or scroll horizontally · ← → keys · click nodes on the flywheel');
+  const deck = h('div', { class: 'method-deck', style: `--dur:${AUTOPLAY_MS}ms` }, bar, rail, track, hint);
+  const player = h('div', { class: 'method-player' }, stage, deck);
   wrap.append(
+    player,
     h(
-      'div',
-      { class: 'setup' },
-      h('h3', { class: 'setup-h' }, 'Experimental setup'),
-      h('dl', { class: 'facts' }, facts.map(([k, v]) => h('div', { class: 'fact' }, h('dt', {}, k), h('dd', {}, v)))),
-      h(
-        'p',
-        { class: 'caption' },
-        'Overview figure from the paper: ',
-        h('a', { href: `${import.meta.env.BASE_URL}figures/image.png`, target: '_blank', rel: 'noopener' }, 'Figure 2 — co-evolution pipeline (PNG)'),
-        '. Pseudocode and defense-proposer skill templates are in the paper’s appendix.',
-      ),
+      'p',
+      { class: 'caption' },
+      'Paper overview diagram: ',
+      h('a', { href: `${import.meta.env.BASE_URL}figures/image.png`, target: '_blank', rel: 'noopener' }, 'Figure 2 — co-evolution pipeline (PNG)'),
+      '.',
     ),
   );
   el.append(wrap);
+
+  // Make diagram ring nodes clickable to jump directly to their step.
+  for (const [id, stepIdx] of Object.entries(NODE_STEP)) {
+    const g = svg.querySelector<SVGGElement>(`.mg[data-id="${id}"]`);
+    if (!g) continue;
+    g.classList.add('is-clickable');
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', `Jump to step ${stepIdx + 1}: ${STEPS[stepIdx].title}`);
+    g.addEventListener('click', () => goTo(stepIdx, true));
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        goTo(stepIdx, true);
+      }
+    });
+  }
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx = 0;
+  let wantPlay = !reduced;
+  let inView = false;
+  let hovering = false;
+  let focused = false;
+  let timer = 0;
+  let progUntil = 0;
+
+  const isTicking = () => wantPlay && inView && !hovering && !focused && !document.hidden;
+
+  function restartFill() {
+    const fill = segs[idx]?.querySelector<HTMLElement>('.mseg-fill');
+    if (!fill) return;
+    fill.classList.remove('anim');
+    void fill.offsetWidth;
+    if (isTicking()) fill.classList.add('anim');
+  }
+
+  function scheduleTick() {
+    window.clearTimeout(timer);
+    const active = isTicking();
+    deck.classList.toggle('is-playing', active);
+    playBtn.textContent = wantPlay ? '❚❚ Pause' : '▶ Play';
+    playBtn.setAttribute('aria-label', wantPlay ? 'Pause autoplay' : 'Play autoplay');
+    playBtn.setAttribute('aria-pressed', String(wantPlay));
+    restartFill();
+    if (active) {
+      timer = window.setTimeout(() => goTo(idx + 1, false), AUTOPLAY_MS);
+    }
+  }
+
+  function syncUI(i: number) {
+    idx = i;
+    const s = STEPS[i];
+    const on = new Set(s.on);
+    svg.querySelectorAll<SVGGElement>('.mg').forEach((g) => {
+      g.classList.toggle('on', on.has(g.dataset.id!));
+    });
+    svg.dataset.tone = s.tone;
+    cards.forEach((c, k) => c.classList.toggle('active', k === i));
+    segs.forEach((seg, k) => {
+      seg.classList.toggle('active', k === i);
+      seg.classList.toggle('past', k < i);
+      seg.setAttribute('aria-selected', String(k === i));
+      if (k !== i) seg.querySelector('.mseg-fill')?.classList.remove('anim');
+    });
+    counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(STEPS.length).padStart(2, '0')}`;
+    phasePill.textContent = s.tag;
+    phasePill.className = `pill method-phase-pill${s.tone === 'neutral' ? '' : ` ${s.tone}`}`;
+  }
+
+  function goTo(target: number, userInitiated: boolean) {
+    const next = ((target % STEPS.length) + STEPS.length) % STEPS.length;
+    if (userInitiated) wantPlay = false;
+    syncUI(next);
+    progUntil = performance.now() + 550;
+    const left = cards[next].offsetLeft - track.offsetLeft;
+    track.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+    scheduleTick();
+  }
+
+  // Sync manual horizontal swipe/scroll on the track.
+  let scrollRaf = 0;
+  track.addEventListener(
+    'scroll',
+    () => {
+      if (performance.now() < progUntil) return;
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = requestAnimationFrame(() => {
+        let best = idx;
+        let bestDist = Infinity;
+        for (let k = 0; k < cards.length; k++) {
+          const dist = Math.abs(cards[k].offsetLeft - track.offsetLeft - track.scrollLeft);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = k;
+          }
+        }
+        if (best !== idx) {
+          syncUI(best);
+          scheduleTick();
+        }
+      });
+    },
+    { passive: true },
+  );
+
+  prevBtn.addEventListener('click', () => goTo(idx - 1, true));
+  nextBtn.addEventListener('click', () => goTo(idx + 1, true));
+  playBtn.addEventListener('click', () => {
+    wantPlay = !wantPlay;
+    if (wantPlay) {
+      // Clear focus-pause briefly so clicking Play starts immediately.
+      focused = false;
+      hovering = false;
+    }
+    scheduleTick();
+  });
+
+  player.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(idx + 1, true);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(idx - 1, true);
+    }
+  });
+
+  player.addEventListener('pointerenter', () => {
+    hovering = true;
+    scheduleTick();
+  });
+  player.addEventListener('pointerleave', () => {
+    hovering = false;
+    scheduleTick();
+  });
+  player.addEventListener('focusin', () => {
+    focused = true;
+    scheduleTick();
+  });
+  player.addEventListener('focusout', (e) => {
+    if (!player.contains(e.relatedTarget as Node | null)) {
+      focused = false;
+      scheduleTick();
+    }
+  });
+  document.addEventListener('visibilitychange', () => scheduleTick());
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      inView = entries.some((e) => e.isIntersecting);
+      scheduleTick();
+    },
+    { threshold: 0.2 },
+  );
+  io.observe(el);
+
+  syncUI(0);
+  scheduleTick();
 }

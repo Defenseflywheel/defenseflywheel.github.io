@@ -313,46 +313,6 @@
   color: var(--ink-3);
   margin: 6px 0 0;
 }
-.an-callout {
-  font-size: 0.86rem;
-  color: var(--ink-2);
-  background: var(--gold-soft);
-  border-left: 3px solid var(--gold);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 10px 14px;
-  margin: 0 0 16px;
-  max-width: 80ch;
-}
-.an-callout b {
-  color: var(--ink);
-}
-.an-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 14px;
-  font-size: 0.82rem;
-  margin: 16px 0 0;
-}
-.an-facts dt {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-3);
-  padding-top: 2px;
-}
-.an-facts dd {
-  margin: 0;
-  color: var(--ink-2);
-}
-@media (max-width: 520px) {
-  .an-facts {
-    grid-template-columns: 1fr;
-  }
-  .an-facts dd {
-    margin-bottom: 6px;
-  }
-}
 
 /* ---------- ablation small multiples ---------- */
 .an-ab-grid {

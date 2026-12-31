@@ -2,7 +2,7 @@
 import { h } from '../lib/dom';
 import { sectionHead } from '../lib/section';
 
-type Col = 'static' | 'rsi' | 'coevo';
+type Col = 'static' | 'unilateral' | 'coevo';
 type Row = 'weights' | 'prompt' | 'harness';
 
 interface Cell {
@@ -21,7 +21,7 @@ const ROWS: { key: Row; label: string; sub: string }[] = [
 ];
 const COLS: { key: Col; label: string; sub: string }[] = [
   { key: 'static', label: 'Static, expert-designed', sub: 'built against known attacks' },
-  { key: 'rsi', label: 'Unilateral self-improvement', sub: 'evolves against fixed benchmarks' },
+  { key: 'unilateral', label: 'Unilateral evolution', sub: 'evolves against fixed benchmarks' },
   { key: 'coevo', label: 'Attack–defense co-evolution', sub: 'an attacker adapts to every update' },
 ];
 
@@ -49,10 +49,10 @@ const CELLS: Cell[] = [
   },
   {
     row: 'prompt',
-    col: 'rsi',
+    col: 'unilateral',
     title: 'Prompt optimization',
     works: ['GEPA (Agrawal et al., 2026)'],
-    note: 'Recursive self-improvement from execution feedback, applied to prompts.',
+    note: 'Iterative prompt optimization from execution feedback against a fixed suite.',
   },
   {
     row: 'prompt',
@@ -70,8 +70,8 @@ const CELLS: Cell[] = [
   },
   {
     row: 'harness',
-    col: 'rsi',
-    title: 'Harness self-improvement',
+    col: 'unilateral',
+    title: 'Harness optimization',
     works: ['Meta-Harness (Lee et al., 2026)', 'Self-Harness (Zhang et al., 2026)', 'Recursive Harness Self-Improvement (Lee et al., 2026)', 'AutoSaddler (Park et al., 2026)', 'Darwin Gödel Machine (Zhang et al., 2025)', 'Hyperagents (Zhang et al., 2026)', 'SHE (Qu et al., 2026)'],
     note: 'Iteratively evolving executable harnesses around frozen LLMs can substantially improve performance without retraining. But unilateral evolution over fixed benchmarks or static safety suites can overfit and generalize poorly (Wang et al., 2026).',
   },

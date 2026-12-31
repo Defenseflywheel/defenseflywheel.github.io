@@ -4,7 +4,7 @@ import { dataTable, h, segmented } from '../lib/dom';
 import { responsiveChart } from '../lib/chart';
 import { figureCard, sectionHead, tt } from '../lib/section';
 import { crossAttack, crossModel, crossScenario, graySwan, isOurs, OURS } from '../data';
-import { animateOnView, C, caption, chartBox, clean, legend, signed, statStrip, v1 } from '../charts/analysis/common';
+import { animateOnView, C, caption, chartBox, legend, signed, statStrip, v1 } from '../charts/analysis/common';
 import { dumbbell, type DumbRow } from '../charts/analysis/dumbbell';
 import { familyLegend, scatter, type ScPt } from '../charts/analysis/scatter';
 import { groupedBars } from '../charts/analysis/bars';
@@ -336,7 +336,6 @@ export function mountGeneralization(el: HTMLElement): void {
         { value: `${v1(bMin)}–${v1(bMax)}`, label: 'Cross-model BUR range over the six source harnesses (%)', tone: 'util' },
         { value: String(rows.length * (T4.target_models.length - 1)), label: 'Cross-model transfer pairs, no adaptation', tone: 'base' },
       ]),
-      h('p', { class: 'an-callout' }, h('b', {}, 'Shared attack bank. '), clean(`${T4.evaluation_protocol.shared_attack_bank}. ${T4.evaluation_protocol.note}`)),
     );
 
     const metricSegs: (HTMLElement & { set: (v: Metric) => void })[] = [];
@@ -534,27 +533,15 @@ export function mountGeneralization(el: HTMLElement): void {
         g.append('text').attr('class', 'chart-note').attr('x', 0).attr('y', -12).text('Paired ASR reduction with 95% bootstrap CI');
       },
     );
+    const datasetUrl = /https?:\/\/[^\s)]+/.exec(P.dataset)?.[0];
     fig.body.append(
       ciBox,
       h(
-        'dl',
-        { class: 'an-facts' },
-        h('dt', {}, 'Dataset'),
-        h(
-          'dd',
-          {},
-          P.dataset.split(/(https?:\/\/[^\s)]+)/g).map((part) =>
-            /^https?:\/\//.test(part) ? h('a', { href: part, target: '_blank', rel: 'noopener' }, part) : part,
-          ),
-        ),
-        h('dt', {}, 'Models'),
-        h('dd', {}, `Victim ${P.models.victim} · world simulator ${P.models.world_sim} · judge ${P.models.judge}`),
-        h('dt', {}, 'Rollouts'),
-        h('dd', {}, clean(P.rollouts)),
-        h('dt', {}, 'Uncertainty'),
-        h('dd', {}, `Paired ASR reduction ${v1(est)} pp, 95% bootstrap CI [${v1(lo)}, ${v1(hi)}] pp${lo > 0 ? ' (the interval excludes zero)' : ''}.`),
+        'p',
+        { class: 'caption' },
+        `${T13.caption} Paired ASR reduction: ${v1(est)} pp (95% bootstrap CI [${v1(lo)}, ${v1(hi)}] pp).`,
+        datasetUrl ? [' Dataset: ', h('a', { href: datasetUrl, target: '_blank', rel: 'noopener' }, datasetUrl), '.'] : null,
       ),
-      caption(T13.caption),
       dataTable(
         'View exact numbers (Table 13)',
         ['Metric', 'No Defense', OURS, 'Δ (pp)'],

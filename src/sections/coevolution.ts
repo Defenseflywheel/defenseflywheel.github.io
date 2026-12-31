@@ -463,9 +463,9 @@ export function mountCoevolution(el: HTMLElement): void {
       'figcaption',
       {},
       h('b', {}, 'Co-Evolution Process of DefenseFlywheel. '),
-      'ASR, AUR, and BUR across alternating attacker and defender updates; the excerpts are schematic, mechanism-oriented attack and defense excerpts illustrating the intended progression (',
+      'ASR, AUR, and BUR across alternating attacker and defender updates on GPT-4o, with schematic mechanism-oriented excerpts (',
       h('span', { class: 'goal' }, '<malicious goal>'),
-      ' denotes the task-specific payload). Seed runs (Fig. 8): attacker-stage ASR and AUR correspond to the strongest newly selected attack; defender-stage values average the attack bank, and BUR averages benign tasks. Values are read from the paper’s vector figures.',
+      ' stands in for the task-specific payload).',
     ),
     dataTable('View exact numbers', ['Run', 'Step', 'ASR', 'AUR', 'BUR'], allRows),
   );

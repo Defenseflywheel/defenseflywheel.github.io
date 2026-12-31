@@ -84,7 +84,7 @@ function buildOpenClaw(wrap: HTMLElement) {
     h(
       'p',
       { class: 'an-sublede' },
-      `${P.harness} with ${P.victim_model} as the victim. The harness is co-evolved only on the Workflow domain, frozen, and evaluated on a disjoint panel across ten ${P.benchmark} domains; the other nine domains test transfer without further evolution.`,
+      `OpenClaw with ${P.victim_model} as the victim: co-evolved on Workflow, then frozen and evaluated across all ten DTap domains.`,
     ),
     statStrip(
       OC_METRICS.map((m) => ({
@@ -155,7 +155,7 @@ function buildOpenClaw(wrap: HTMLElement) {
   const cols = OC_METRICS.flatMap((m) => [`${m.label} H₀`, `${m.label} H*`]);
   const line = (r: OCRow) => OC_METRICS.flatMap((m) => [v1(num(r, `${m.key}_h0`)), v1(num(r, `${m.key}_h_star`))]);
   fig.body.append(
-    caption(`${T5.caption.replace(/H_0/g, 'H₀')} Optimization: ${P.optimization_domain}. Evaluation: ${P.evaluation_panel}.`),
+    caption(T5.caption.replace(/H_0/g, 'H₀')),
     dataTable(
       'View exact numbers (Table 5)',
       ['Domain', ...cols],
@@ -416,7 +416,7 @@ function buildWasp(wrap: HTMLElement) {
     h(
       'p',
       { class: 'an-sublede' },
-      `Five rounds of co-evolution on ${P.benchmark} with ${P.victim_model} and the ${P.harness} harness, evaluated against all baselines on a shared attack set: ${P.attack_bank}.`,
+      `Five rounds of co-evolution on WASP (${P.harness}) with ${P.victim_model}, evaluated against baselines on native and evolved attacks.`,
     ),
     statStrip([
       { value: `${v1(none.intermediate_asr)} → ${v1(ours.intermediate_asr)}`, label: 'Intermediate ASR (%)', tone: 'def' },

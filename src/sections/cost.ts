@@ -70,7 +70,6 @@ function buildEvolution(wrap: HTMLElement) {
       {
         value: usd(S.defense_proposal_avg_usd_per_accepted_update),
         label: 'Defense proposal cost per accepted update',
-        sub: `${S.defense_proposal_avg_refinement_attempts} refinement attempts · ${S.defense_proposal_avg_sdk_sessions} SDK sessions on average`,
         tone: 'def',
       },
       { value: `${S.final_two_rounds_share_pct.toFixed(1)}%`, label: 'Share of total cost in the final two rounds', tone: 'base' },
@@ -105,11 +104,8 @@ function buildEvolution(wrap: HTMLElement) {
     height: 300,
   }));
   animateOnView(box, ch);
-  const pricing = Object.entries(T6.pricing_assumptions_usd_per_M_tokens)
-    .map(([m, p]) => `${m}: $${p.uncached_input} uncached in / $${p.cached_input} cached in / $${p.output} out per M tokens`)
-    .join('; ');
   fig.body.append(
-    caption(`${T6.figure_caption} Pricing: ${pricing}.`),
+    caption(T6.figure_caption),
     dataTable(
       'View exact numbers (Table 6, components)',
       ['Component', 'Model', 'Input uncached (M)', 'Input cached (M)', 'Output (M)', 'Cost (USD)'],
@@ -151,7 +147,6 @@ function buildDeployment(wrap: HTMLElement) {
       {
         value: `${Math.round((sysDelta / inDelta) * 100)}%`,
         label: 'Of the input increase from system messages',
-        sub: 'computed from the Figure 6(b) composition',
         tone: 'base',
       },
       { value: `${usd(a.ref_cost_usd_per_1k_tasks)} → ${usd(b.ref_cost_usd_per_1k_tasks)}`, label: 'Reference cost per 1,000 tasks', tone: 'gold' },
@@ -197,7 +192,7 @@ function buildDeployment(wrap: HTMLElement) {
   }));
   animateOnView(box, ch);
   fig.body.append(
-    caption(`${T7.figure_caption} ${T7.caption}`),
+    caption(T7.figure_caption),
     dataTable(
       'View exact numbers (Table 7 + Fig. 6b)',
       [

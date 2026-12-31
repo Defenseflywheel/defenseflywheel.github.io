@@ -135,7 +135,7 @@ export function mountResults(el: HTMLElement): void {
       '03',
       'Main results',
       'Lower attack success without trading away utility',
-      'AgentDojo Banking, five victim LLMs, eight baselines. Every defense faces the same bank: five native AgentDojo attacks plus the strongest evolved attack from each of the five rounds, with ten rollouts per case.',
+      'AgentDojo Banking across five victim LLMs and eight baselines, evaluated on both native and evolved attacks.',
     ),
     h(
       'p',
