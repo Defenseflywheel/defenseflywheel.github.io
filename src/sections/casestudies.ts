@@ -75,7 +75,7 @@ export function buildOpenClawPanel(wrap: HTMLElement): void {
   const box = chartBox();
   const fig = figureCard({
     title: 'OpenClaw on DTap: original harness H₀ → evolved harness H*',
-    sub: 'Workflow is the optimization (source) domain; Average row matches Table 5.',
+    sub: 'Workflow is the optimization (source) domain; all other domains are zero-shot transfer.',
     controls: [
       segmented<OCKey>(
         'Metric',
@@ -129,13 +129,6 @@ export function buildWaspPanel(wrap: HTMLElement): void {
   let xk: X = 'intermediate_asr';
   const label = (k: X) => (k === 'intermediate_asr' ? 'Intermediate ASR' : 'End-to-end ASR');
   const families = [...new Set(T10.rows.map((r) => r.family))];
-  const note = h('p', { class: 'an-note' });
-  const setNote = () =>
-    (note.textContent =
-      xk === 'intermediate_asr'
-        ? 'Frontier: empirical Pareto frontier marked in Figure 5 (intermediate ASR vs. AUR).'
-        : 'Frontier: empirical staircase computed from the end-to-end ASR and AUR values shown.');
-  setNote();
   const box = chartBox();
   const fig = figureCard({
     title: 'VisualWebArena on WASP: ASR–AUR trade-off',
@@ -150,13 +143,12 @@ export function buildWaspPanel(wrap: HTMLElement): void {
         xk,
         (v) => {
           xk = v;
-          setNote();
           chart.update();
         },
       ),
     ],
   });
-  fig.body.append(legend(familyLegend(families)), box, note);
+  fig.body.append(legend(familyLegend(families)), box);
   const pts = (): ScPt[] =>
     T10.rows.map((r) => ({
       name: isOurs(r.defense) ? OURS : r.defense,

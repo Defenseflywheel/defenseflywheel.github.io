@@ -199,12 +199,6 @@ export function mountHero(el: HTMLElement): void {
       linkBtn('Code', CODE_URL, ICONS.code),
       linkBtn('BibTeX', '#cite', ICONS.cite),
     ),
-    h(
-      'p',
-      { class: 'hero-disclaimer', role: 'note' },
-      h('strong', {}, 'Sandbox research: '),
-      'All experiments ran in controlled synthetic environments.',
-    ),
   );
 
   const top = h('div', { class: 'hero-grid wrap-wide' }, left, h('div', { class: 'hero-visual' }, heroWheel()));

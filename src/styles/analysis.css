@@ -308,11 +308,6 @@
   color: var(--ink-3);
   margin-top: 2px;
 }
-.an-note {
-  font-size: 0.8rem;
-  color: var(--ink-3);
-  margin: 6px 0 0;
-}
 
 /* ---------- ablation horizontal card carousel ---------- */
 .an-ab-bar {

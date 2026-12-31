@@ -41,12 +41,7 @@ export function mountClosing(cite: HTMLElement, footer: HTMLElement): void {
       'div',
       { class: 'wrap' },
       h('span', {}, 'DefenseFlywheel · Peking University & Microsoft'),
-      h(
-        'span',
-        {},
-        'All figures are drawn from the paper’s reported numbers. ',
-        h('a', { href: '#top' }, 'Back to top ↑'),
-      ),
+      h('a', { href: '#top' }, 'Back to top ↑'),
     ),
   );
 }

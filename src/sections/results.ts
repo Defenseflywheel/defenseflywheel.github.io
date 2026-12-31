@@ -478,7 +478,7 @@ export function mountResults(el: HTMLElement): void {
   }
 
   fig.root.append(
-    h('figcaption', {}, h('b', {}, 'Figure 1 (interactive). '), 'Switch models and utility axis to explore Table 1 across all five LLMs.'),
+    h('figcaption', {}, 'Switch models and utility axis to compare all five LLMs.'),
   );
   wrap.append(fig.root, tableDeepDive);
   update();

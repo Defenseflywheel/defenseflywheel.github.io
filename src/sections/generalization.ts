@@ -262,14 +262,6 @@ export function mountGeneralization(el: HTMLElement): void {
         flag: useFlags() ? r.on_pareto_frontier_transfer_asr_bur : undefined,
         ours: isOurs(r.defense),
       }));
-    const note = h('p', { class: 'an-note' });
-    const setNote = () => {
-      const s = suites.find((x) => x.key === suite)!;
-      note.textContent = useFlags()
-        ? 'Frontier: the empirical Pareto frontier marked in Figure 10 (mean over Slack, Travel and Workspace).'
-        : `Frontier: empirical staircase computed from the ${s.label} values shown (lower ASR, higher ${metricName[ymet]}).`;
-    };
-    setNote();
     const box = chartBox();
     const fig = figureCard({
       title: `Banking-evolved harness on unseen suites (${T3.victim_model})`,
@@ -281,7 +273,6 @@ export function mountGeneralization(el: HTMLElement): void {
           suite,
           (s) => {
             suite = s;
-            setNote();
             chart.update();
           },
         ),
@@ -294,13 +285,12 @@ export function mountGeneralization(el: HTMLElement): void {
           'bur',
           (v) => {
             ymet = v;
-            setNote();
             chart.update();
           },
         ),
       ],
     });
-    fig.body.append(legend(familyLegend(families)), box, note);
+    fig.body.append(legend(familyLegend(families)), box);
     const chart = scatter(box, pts, () => ({
       label: `Scatter of ASR versus ${metricName[ymet]} per defense on ${suites.find((s) => s.key === suite)!.label}`,
       xLabel: 'ASR',

@@ -397,14 +397,7 @@ export function buildCoevolutionBlock(): HTMLElement {
 
   // Exact numbers drawer + caption
   fig.root.append(
-    h(
-      'figcaption',
-      {},
-      h('b', {}, 'Co-Evolution Process of DefenseFlywheel. '),
-      'ASR, AUR, and BUR across alternating attacker and defender updates on GPT-4o, with schematic mechanism-oriented excerpts (',
-      h('span', { class: 'goal' }, '<malicious goal>'),
-      ' stands in for the task-specific payload).',
-    ),
+    h('figcaption', {}, h('span', { class: 'goal' }, '<malicious goal>'), ' denotes the task-specific payload.'),
   );
   wrap.append(fig.root);
   return wrap;
